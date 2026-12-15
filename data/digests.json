@@ -1,5 +1,17 @@
 [
   {
+    "issue": 10,
+    "date": "2026-12-15 11:46",
+    "lead": "本期新增 25 条条目。",
+    "points": [],
+    "counts": {
+      "total": 25,
+      "papers": 21,
+      "repos": 4,
+      "news": 0
+    }
+  },
+  {
     "issue": 9,
     "date": "2026-12-12 12:38",
     "lead": "记忆领域双线推进：**RoMem** 定义多智能体角色私有记忆，**ExperienceReaderBench** 揭示经验应用短板。",

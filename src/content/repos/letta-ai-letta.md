@@ -4,11 +4,11 @@ type: repo
 source: github
 url: "https://github.com/letta-ai/letta"
 date: 2026-05-14
-tags: [stateful-agents, long-term-memory, memory-blocks, agent-framework]
-entities: [Letta]
-summary: Letta（前身 MemGPT）是面向有状态 Agent 的开源平台，核心价值在于提供了一套可落地的 Agent 记忆架构：通过上下文内记忆块、档案记忆与回忆记忆的分层设计，让 Agent 能跨会话持久化并自我编辑记忆。跟踪 0.16.8 等版本的迭代，可直接观察生产级记忆 API 与记忆管理机制的演进方向。
-bullets: [Letta 采用分层记忆架构：core memory 是 Agent 可通过工具自我编辑的上下文记忆块，archival memory 提供向量库长期存储，recall memory 负责对话历史检索，是 MemGPT 论文思想的工程化实现。, 平台支持多个 Agent 共享同一组记忆块，并提供 sleep-time 后台 Agent 在空闲时整理和更新记忆，把记忆管理从主对话循环中解耦出来。, Agent 状态持久化在数据库中而非单次会话内，配合 Python/TypeScript SDK，可直接在真实多轮任务中部署和评测记忆机制。, 0.16.8 属于常规版本迭代，其 release 日志可用于跟踪记忆块 API、消息管理与 Agent 持久化等核心记忆功能在实际生产中的演进节奏。]
-stars: 25683
+tags: ["stateful-agents", "long-term-memory", "memory-management", "agent-framework"]
+entities: ["Letta"]
+summary: Letta（前身 MemGPT）发布了 0.16.8 版本，它是一个面向有状态 Agent 的开源平台，核心价值在于把 LLM 上下文当作可分层管理的内存：Agent 可自主编辑核心记忆块，并有持久化的档案/召回记忆支撑跨会话长期记忆，是 Agent 记忆架构研究的重要参考实现与工程化范本。
+bullets: ["Letta 源自 MemGPT 研究工作，借鉴操作系统思想将上下文划分为核心记忆、召回记忆与档案记忆等多层结构，由 Agent 通过工具调用自主读写。", "平台提供可自我编辑的 memory blocks 与持久化存储，使 Agent 状态在会话间保留，实现真正的长期记忆而非单次上下文。", "支持多 Agent 共享记忆块与后台 sleep-time 记忆整理等机制，可用于构建生产级有状态 Agent 服务。", "0.16.8 是该开源框架的迭代版本，持续维护记忆管理与多 Agent 编排能力，便于研究者在真实系统中验证记忆设计。"]
+stars: 25741
 version: 0.16.8
 status: published
 ---
