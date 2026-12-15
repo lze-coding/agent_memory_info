@@ -112,10 +112,16 @@ def normalize_entities(names: list[str]) -> list[str]:
     alias = entity_alias_map()
     out: list[str] = []
     for n in names or []:
-        key = n.strip().lower()
-        canonical = alias.get(key, n.strip())
-        if canonical and canonical not in out:
-            out.append(canonical)
+        # LLM 偶尔用 "/" 连接多个实体名（如 "MARBLE/MultiAgentBench"），拆开逐个归一，
+        # 否则带斜杠的实体会破坏站点 entities/[name] 动态路由的静态构建
+        for part in str(n).split("/"):
+            part = part.strip()
+            if not part:
+                continue
+            key = part.lower()
+            canonical = alias.get(key, part)
+            if canonical and canonical not in out:
+                out.append(canonical)
     return out
 
 

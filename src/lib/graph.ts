@@ -57,6 +57,8 @@ export async function buildGraph(): Promise<GraphData> {
 
     for (const raw of item.data.entities ?? []) {
       const name = normalizeEntity(raw);
+      // 与 entitiesOf 一致：含 "/" 的实体没有对应页面，跳过
+      if (!name || name.includes('/')) continue;
       entityCount.set(name, (entityCount.get(name) ?? 0) + 1);
       links.push({ source: id, target: `entity:${name}` });
     }

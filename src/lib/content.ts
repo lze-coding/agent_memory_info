@@ -58,7 +58,10 @@ export function hrefOf(item: Item): string {
 }
 
 export function entitiesOf(item: Item): string[] {
-  return (item.data.entities ?? []).map(normalizeEntity);
+  // 实体名含 "/" 会破坏 entities/[name] 动态路由的单段匹配，跳过不展示
+  return (item.data.entities ?? [])
+    .map(normalizeEntity)
+    .filter((e) => e && !e.includes('/'));
 }
 
 export function fmtDate(d: Date): string {
