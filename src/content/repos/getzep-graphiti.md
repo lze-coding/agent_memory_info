@@ -3,13 +3,13 @@ title: getzep/graphiti — Build Real-Time Knowledge Graphs for AI Agents
 type: repo
 source: github
 url: "https://github.com/getzep/graphiti"
-date: 2026-12-09
-tags: ["knowledge-graph", "agent-memory", "temporal-graph", "hybrid-retrieval"]
-entities: ["Graphiti", "Zep", "GraphRAG"]
-summary: Graphiti 是 Zep 开源的实时时序知识图谱框架，专为 AI Agent 构建长期记忆层。v1.0.0rc1 标志其进入首个正式大版本，具备生产可用性。它采用双时序模型动态维护实体关系，支持增量更新而无需重建全图，并结合语义、BM25 与图遍历的混合检索，是知识图谱式 Agent 记忆架构的代表性开源实现。
-bullets: ["Graphiti 采用双时序模型管理知识，同时记录事实的有效时间与系统摄取时间，可自动处理冲突和过期信息。", "检索采用语义嵌入、BM25 关键词与图遍历三路混合的全文检索，兼顾召回精度与结果可解释性。", "支持增量式图谱更新，无需像 GraphRAG 那样对整个语料做批量重算，适合处理实时变化的数据流。", "v1.0.0rc1 是首个 1.0 候选版本，表明该框架已进入生产就绪阶段，并作为 Zep 商业 Agent 记忆服务的底层基础。"]
-stars: 33553
+date: 2026-12-16
+tags: ["knowledge-graph", "agent-memory", "temporal-memory", "retrieval"]
+entities: ["Graphiti", "Zep"]
+summary: Zep 开源的 Graphiti 发布 1.0 稳定版，它是面向 Agent 的实时时间感知知识图谱记忆框架。相比静态 RAG 快照，它支持实体与关系的增量写入、时序冲突失效处理，并以语义检索、BM25 与图遍历的混合方式取回记忆，是知识图谱式 Agent 记忆架构的代表实现。
+bullets: ["Graphiti 将对话与事件增量写入时间感知知识图谱，为实体和关系记录生效与失效时间（bi-temporal 模型），无需全量重建即可保持记忆最新。", "检索层采用混合策略，结合向量语义搜索、BM25 全文关键词与图遍历，兼顾结构化关系召回与语义相似度召回。", "v1.0.0 标志 API 进入稳定阶段，Graphiti 作为 Zep 记忆服务的开源底层，已成为知识图谱型 Agent 记忆的主流框架之一。"]
+stars: 33621
 lang: Python
-version: v1.0.0rc1
+version: v1.0.0
 status: published
 ---
