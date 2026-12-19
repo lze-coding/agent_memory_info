@@ -1,8 +1,48 @@
 [
   {
+    "issue": 18,
+    "date": "2026-12-20 00:04",
+    "lead": "本期新增 1 条记录。",
+    "headline": "",
+    "picks": [
+      {
+        "label": "MemTensor/MemOS — Self-evolving memory OS for LLM & AI Agents: ultra-persisten",
+        "text": "MemOS 发布本地插件 v2.0.22，主打 ultra-persistent（超持久化）记忆能力。MemOS 将记忆管理定位为面向 LLM 与 Agent 的操作系统级基础设施，支持自演化记忆；本地插件强化记忆在本地环境的持久存储与跨会话留存，对构建长期运行的 Agent 记忆栈有直接参考价值。",
+        "url": "https://github.com/MemTensor/MemOS"
+      }
+    ],
+    "points": [
+      "**MemTensor/MemOS — Self-evolving memory OS for LLM & AI Agents: ultra-persisten** MemOS 发布本地插件 v2.0.22，主打 ultra-persistent（超持久化）记忆能力。MemOS 将记忆管理定位为面向 LLM 与 Agent 的操作系统级基础设施，支持自演化记忆；本地插件强化记忆在本地环境的持久存储与跨会话留存，对构建长期运行的 Agent 记忆栈有直接参考价值。"
+    ],
+    "counts": {
+      "total": 1,
+      "papers": 0,
+      "repos": 1,
+      "news": 0
+    }
+  },
+  {
     "issue": 17,
     "date": "2026-12-19 00:05",
-    "lead": "本周期 **MemDirector** 将记忆管理做成可学习路由，**SOFT** 与 **FWEM** 以快权重作记忆载体，轻量自适应成主线。",
+    "headline": "对话越来越长，记忆该存在哪里？",
+    "picks": [
+      {
+        "label": "MemDirector",
+        "text": "根据当前问题和已有记忆，路由器选择写入、检索等六项策略，包括新旧记录矛盾时该如何处理。",
+        "url": "https://arxiv.org/abs/2612.29028"
+      },
+      {
+        "label": "SOFT",
+        "text": "用 8 万至 13 万个参数保留语音对话中的偏好。配合完整历史，逐字记忆命中率从 41% 提升至 60%。",
+        "url": "https://arxiv.org/abs/2612.25816"
+      },
+      {
+        "label": "FWEM",
+        "text": "旧信息滑出上下文窗口后，模型仍能从外部快权重中找回它。推理内存保持恒定，也无需在测试时计算梯度。",
+        "url": "https://arxiv.org/abs/2612.27029"
+      }
+    ],
+    "lead": "对话超出上下文窗口后，SOFT 和 FWEM 用快权重保留早期信息。MemDirector 则根据当前问题，决定哪些记忆值得写入、何时取用。",
     "points": [
       "**MemDirector** 把长期记忆管理建模为实例条件化策略选择，可学习路由器依据记忆上下文与下游问题动态决定写入偏好、冲突策略、检索模式、融合与回答策略。",
       "**SOFT** 用测试时自蒸馏把对话状态压入 0.08M–0.13M 参数的 fast weights，冻结教师读全历史、短窗口学生模仿并写回形成自改进闭环，在情感、韵律与数十轮前的长期偏好控制上超越全上下文解码。",

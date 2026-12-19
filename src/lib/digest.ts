@@ -3,6 +3,8 @@ import fs from 'node:fs';
 export interface Digest {
   /** 期号（连续递增，历史越早越小） */
   issue?: number;
+  headline?: string;
+  picks?: { label: string; text: string; url: string }[];
   /** 更新时间，如 2026-12-10 22:32 */
   date: string;
   /** 一句话导语（关键项目用 **加粗**） */

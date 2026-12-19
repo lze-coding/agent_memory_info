@@ -1,0 +1,173 @@
+﻿---
+import { getDigests, digestParts, boldify } from '../lib/digest';
+import { hrefOf, type Item } from '../lib/content';
+interface Props {
+  items: Item[];
+}
+const links = new Map(Astro.props.items.map((it) => [it.data.url, hrefOf(it)]));
+const issues = getDigests().map((d) => ({ ...d, ...digestParts(d) }));
+---
+
+{issues.length > 0 && (
+  <section class="brief" data-pagefind-ignore>
+    <div class="bar">
+      <h1>研究简报</h1>
+      <select aria-label="切换简报期数">
+        {issues.map((d, i) => (
+          <option value={i}>
+            第 {d.issue ?? issues.length - i} 期 · {d.date.slice(0, 10)} {i === 0 ? '（最新）' : ''}
+          </option>
+        ))}
+      </select>
+    </div>
+    <div class="cover">
+      {issues.map((d, i) => (
+        <article hidden={i !== 0}>
+          <div class="focus">
+            <div class="meta">
+              本期收录 {d.counts.total} 条　／　{d.date.slice(11)} 更新
+            </div>
+            <h2 class:list={{ legacy: !d.headline }} set:html={boldify(d.headline || d.lead || '本期速览')} />
+            {d.headline && <p set:html={boldify(d.lead)} />}
+          </div>
+          {d.picks?.length ? (
+            <div class="picks">
+              {d.picks.map((pick) => (
+                <a href={links.get(pick.url)}>
+                  <h3>{pick.label}</h3>
+                  <p>{pick.text}</p>
+                </a>
+              ))}
+            </div>
+          ) : (
+            d.points.length > 0 && (
+              <ol>
+                {d.points.map((pt) => (
+                  <li set:html={boldify(pt)} />
+                ))}
+              </ol>
+            )
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+<script>
+  const chooser = document.querySelector<HTMLSelectElement>('.brief select');
+  if (chooser) {
+    const show = () =>
+      document
+        .querySelectorAll<HTMLElement>('.brief article')
+        .forEach((article, i) => (article.hidden = i !== chooser.selectedIndex));
+    chooser.addEventListener('change', show);
+    show();
+  }
+</script>
+<style>
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  h1 {
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+  select {
+    font: 14px var(--sans);
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  article:not([hidden]) {
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    gap: 4%;
+    padding: 38px 0;
+    border-bottom: 2px solid var(--text);
+    overflow-wrap: anywhere;
+  }
+  .focus {
+    padding-right: 8%;
+    border-right: 1px solid var(--rule);
+  }
+  .meta {
+    color: #68655b;
+    font-size: 13px;
+  }
+  h2 {
+    font: bold clamp(32px, 3.4vw, 45px)/1.3 var(--serif);
+    text-wrap: balance;
+    margin: 20px 0;
+  }
+  .legacy {
+    font-size: 26px;
+  }
+  .focus p {
+    font-size: 17px;
+    line-height: 1.95;
+    color: #43423c;
+  }
+  a {
+    display: block;
+  }
+  a + a,
+  li + li {
+    border-top: 1px solid var(--rule);
+    padding-top: 15px;
+    margin-top: 15px;
+  }
+  h3 {
+    font: bold 21px/1.2 var(--serif);
+    margin-bottom: 6px;
+  }
+  a[href] h3 {
+    text-decoration: underline 1px #aba79a;
+    text-underline-offset: 4px;
+  }
+  a[href]:hover h3 {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  a p,
+  ol {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #43423c;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (max-width: 780px) {
+    article:not([hidden]) {
+      display: block;
+      padding: 22px 0;
+    }
+    .focus {
+      border: 0;
+      padding: 0;
+    }
+    h2 {
+      margin: 12px 0;
+    }
+    .focus p {
+      font-size: 16px;
+    }
+    .picks,
+    ol {
+      margin-top: 22px;
+      border-top: 1px solid var(--text);
+      padding-top: 18px;
+    }
+    select {
+      font-size: 13px;
+    }
+  }
+</style>

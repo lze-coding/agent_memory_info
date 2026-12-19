@@ -1,19 +1,20 @@
-/* ============ 浅色 Apple 风 · 设计 token ============ */
+/* ============ 全站样式 ============ */
 :root {
-  --bg: #f5f5f7;
-  --bg-nav: rgba(255, 255, 255, 0.72);
+  --bg: #fcfbf7;
+  --rule: #d6d4cc;
+  --serif: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
   --card: #ffffff;
   --card-hover: #fafafa;
   --border: rgba(0, 0, 0, 0.08);
   --border-soft: rgba(0, 0, 0, 0.05);
-  --text: #1d1d1f;
+  --text: #22221e;
   --text-2: #424245;
   --muted: #6e6e73;
   --faint: #aeaeb2;
-  --accent: #0071e3;
+  --accent: #a03220;
   --accent-soft: rgba(0, 113, 227, 0.07);
   --accent-hover: rgba(0, 113, 227, 0.14);
-  --grad: linear-gradient(96deg, #0071e3 10%, #4aa8ff 45%, #8a5cf6 90%);
+  --grad: linear-gradient(96deg, #a03220 10%, #4aa8ff 45%, #8a5cf6 90%);
   --radius: 14px;
   --radius-card: 20px;
   --radius-full: 999px;
@@ -98,319 +99,43 @@ main {
 }
 
 /* ============ 导航 ============ */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: var(--bg-nav);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border-bottom: 1px solid var(--border-soft);
+.site-header .wrap, .nav, .seg {
+  display: flex;
+  align-items: center;
+  gap: 26px;
 }
-
 .site-header .wrap {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  height: 54px;
+  padding-block: 28px 20px;
+  border-bottom: 3px double var(--text);
 }
-
 .brand {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
   white-space: nowrap;
+  font: 32px/1.1 var(--serif);
+  letter-spacing: -1.4px;
 }
-
-.brand b {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-
 .brand span {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: auto;
-}
-
-.nav a {
-  padding: 6px 12px;
-  border-radius: var(--radius-full);
-  font-size: 13.5px;
-  color: var(--text-2);
-  transition: color 0.2s ease, background-color 0.2s ease;
-}
-
-.nav a:hover {
-  color: var(--text);
-  background: rgba(0, 0, 0, 0.04);
-}
-
-.nav a.active {
-  color: var(--text);
-  font-weight: 600;
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.nav .gh {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  padding: 4px 12px;
-  margin-left: 8px;
-  font-size: 12.5px;
-  color: var(--text-2);
-}
-
-.nav .gh:hover {
-  border-color: rgba(0, 0, 0, 0.18);
-  color: var(--text);
-  background: rgba(255, 255, 255, 1);
-}
-
-/* ============ hero ============ */
-.hero {
-  text-align: center;
-  padding: 44px 20px 8px;
-}
-
-.hero h1 {
-  font-size: clamp(30px, 5vw, 46px);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-}
-
-.hero .grad {
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* ============ 历期速览（横向滑动卡） ============ */
-.digest-zone {
-  max-width: 720px;
-  margin: 22px auto 0;
-}
-
-.digest-strip-wrap {
-  position: relative;
-}
-
-.digest-strip {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  padding: 4px 44px 4px 4px;
-  -webkit-overflow-scrolling: touch;
-}
-
-.digest-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.digest-card {
-  flex: 0 0 clamp(380px, 78vw, 540px);
-  scroll-snap-align: start;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 18px 22px 16px;
-  transition: opacity 0.25s ease;
-}
-
-.digest-card .hd {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.digest-card .hd b {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.digest-card .hd span {
-  font-size: 12px;
-  color: var(--faint);
-  margin-left: auto;
-  white-space: nowrap;
-}
-
-.digest-card .nums {
-  font-size: 12px;
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.digest-card .nums b {
+  font-style: italic;
   color: var(--accent);
-  font-weight: 600;
-  margin-right: 4px;
 }
-
-.digest-card .nums i {
-  font-style: normal;
-  opacity: 0.5;
-  margin: 0 8px;
-}
-
-.digest-card .lead {
-  margin: 12px 0 6px;
+.nav {
+  margin-left: auto;
   font-size: 14px;
-  color: var(--text);
-  line-height: 1.65;
-  font-weight: 500;
 }
-
-.digest-card .lead b {
-  font-weight: 650;
+.nav .gh {
+  border-left: 1px solid var(--rule);
+  padding-left: 24px;
 }
-
-.digest-card .pts {
-  padding: 0;
+.nav a.active, .nav a:hover, .seg button:hover, .seg button[aria-selected='true'] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
-
-.digest-card .pts li {
-  position: relative;
-  padding: 5px 0 5px 18px;
-  font-size: 13px;
-  color: var(--text-2);
-  line-height: 1.6;
-}
-
-.digest-card .pts li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 13px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.7;
-}
-
-.digest-card .pts b {
-  color: var(--text);
-  font-weight: 600;
-}
-
-/* 左右箭头 */
-.digest-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  font-size: 17px;
-  line-height: 1;
-  color: var(--text-2);
-  display: grid;
-  place-items: center;
-  z-index: 2;
-  transition: all 0.2s ease;
-}
-
-.digest-nav:hover {
-  color: var(--text);
-  border-color: rgba(0, 0, 0, 0.18);
-}
-
-.digest-nav.prev {
-  left: -6px;
-}
-
-.digest-nav.next {
-  right: -6px;
-}
-
-.digest-meta {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--faint);
-}
-
-.digest-meta .hint {
-  opacity: 0.8;
-}
-
-.digest-empty {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 16px 22px;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.digest-empty b {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.digest-empty span {
-  font-size: 12px;
-  color: var(--faint);
-}
-
-/* ============ 分段控件 ============ */
 .seg-zone {
   display: flex;
-  justify-content: center;
-  padding: 28px 16px 20px;
 }
-
-.seg {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  background: #e8e8ed;
-  border-radius: 10px;
-}
-
 .seg button {
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--muted);
-  transition: all 0.25s ease;
-  white-space: nowrap;
-}
-
-.seg button[aria-selected='true'] {
-  background: var(--card);
-  color: var(--text);
-  font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  padding: 5px 0;
+  font-size: 14px;
 }
 
 .view-panel {
@@ -958,8 +683,8 @@ main {
 }
 
 #search {
-  --pagefind-ui-primary: #0071e3;
-  --pagefind-ui-text: #1d1d1f;
+  --pagefind-ui-primary: #a03220;
+  --pagefind-ui-text: #22221e;
   --pagefind-ui-background: #ffffff;
   --pagefind-ui-border: rgba(0, 0, 0, 0.08);
   --pagefind-ui-border-width: 1px;
@@ -1028,6 +753,8 @@ main {
   .nav {
     width: 100%;
     order: 3;
+    justify-content: space-between;
+    gap: 8px;
     overflow-x: auto;
     padding-bottom: 2px;
   }
@@ -1045,13 +772,12 @@ main {
   }
 
   .seg button {
-    padding: 8px 14px;
+    padding: 5px 0;
     font-size: 13px;
   }
 
-  .digest {
-    padding: 16px 18px;
-  }
+  .nav a { font-size: 13px; }
+  .nav .gh { padding-left: 12px; }
 
   .dist {
     flex-direction: column;

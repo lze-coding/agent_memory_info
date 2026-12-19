@@ -1,95 +1,65 @@
 ---
 import Base from '../layouts/Base.astro';
-import ItemCard from '../components/ItemCard.astro';
-import { getPublished, TYPE_COLOR, withBase } from '../lib/content';
-import { getDigests, digestParts, boldify } from '../lib/digest';
+import Briefing from '../components/Briefing.astro';
+import { getPublished, TYPE_COLOR, TYPE_LABEL, hrefOf, fmtDate, withBase } from '../lib/content';
+
 import { buildGraph } from '../lib/graph';
 import { buildTimeline } from '../lib/timeline';
 
 const items = await getPublished();
 const graph = await buildGraph();
 const timeline = await buildTimeline();
-const digests = getDigests();
-const digestViews = digests.map((d) => ({ ...d, parts: digestParts(d) }));
-const latestIssue = digests[0]?.issue ?? digests.length;
+const filters = ['paper', 'repo', 'news'] as const;
 ---
 
 <Base>
   <div class="wrap">
-    <section class="hero">
-      <h1>Agent 记忆，<span class="grad">一处看全</span></h1>
-    </section>
-
-    <!-- 历期速览：滚轮 / 横向滑动查看历史 -->
-    <section class="digest-zone">
-      {
-        digestViews.length > 0 ? (
-          <>
-            <div class="digest-strip-wrap">
-              <button class="digest-nav prev" type="button" aria-label="上一期">‹</button>
-              <div class="digest-strip" id="digest-strip">
-                {digestViews.map((d) => (
-                  <article class="digest-card">
-                    <div class="hd">
-                      <b>第 {d.issue ?? latestIssue} 期</b>
-                      <span>{d.date}</span>
-                    </div>
-                    <div class="nums">
-                      <b>{d.counts.total}</b>条新增
-                      <i>·</i>
-                      <b>{d.counts.papers}</b>篇论文
-                      <i>·</i>
-                      <b>{d.counts.repos}</b>个仓库
-                      <i>·</i>
-                      <b>{d.counts.news}</b>条资讯
-                    </div>
-                    {d.parts.lead && <p class="lead" set:html={boldify(d.parts.lead)} />}
-                    {d.parts.points.length > 0 && (
-                      <ul class="pts">
-                        {d.parts.points.map((pt) => (
-                          <li set:html={boldify(pt)} />
-                        ))}
-                      </ul>
-                    )}
-                  </article>
-                ))}
-              </div>
-              <button class="digest-nav next" type="button" aria-label="下一期">›</button>
-            </div>
-            <div class="digest-meta">
-              <span id="digest-pos">第 1 / {digestViews.length} 期</span>
-              <span class="hint">滚轮或横滑查看历史</span>
-            </div>
-          </>
-        ) : (
-          <div class="digest-empty">
-            <b>本期速览</b>
-            <span>采集流水线尚未运行</span>
-          </div>
-        )
-      }
-    </section>
-
+    <Briefing items={items} />
     <div class="seg-zone">
+      <h2>
+        资料库 <small>{items.length}</small>
+      </h2>
       <div class="seg" role="tablist">
-        <button class="tab" role="tab" data-view="latest" aria-selected="true">最新更新</button>
-        <button class="tab" role="tab" data-view="graph" aria-selected="false">知识图谱</button>
-        <button class="tab" role="tab" data-view="timeline" aria-selected="false">时间线</button>
+        <button class="tab" role="tab" data-view="latest" aria-selected="true">
+          最新发布
+        </button>
+        <button class="tab" role="tab" data-view="graph" aria-selected="false">
+          知识图谱
+        </button>
+        <button class="tab" role="tab" data-view="timeline" aria-selected="false">
+          时间线
+        </button>
       </div>
     </div>
 
-    <!-- 视图一：最新更新 -->
+    <!-- 视图一：最新发布 -->
     <section class="view-panel active" id="view-latest" data-panel="latest">
-      <div class="grid">
-        {items.slice(0, 9).map((item) => <ItemCard item={item} />)}
+      <div class="filters">
+        <button data-kind="all" aria-pressed="true">
+          全部
+        </button>
+        {filters.map((kind) => (
+          <button data-kind={kind} aria-pressed="false">
+            {TYPE_LABEL[kind]} {items.filter((it) => it.data.type === kind).length}
+          </button>
+        ))}
+        <a href={withBase('/search')}>搜索资料</a>
       </div>
-      {
-        items.length > 9 && (
-          <p style="text-align:center;margin-top:24px">
-            <a class="srclink" href={withBase('/papers')}>查看全部 {items.length} 条 →</a>
-          </p>
-        )
-      }
+      <div class="feed">
+        {items.map(({ data }, i) => (
+          <a class="entry" href={hrefOf(items[i])} data-type={data.type} hidden={i >= 8}>
+            <span>{TYPE_LABEL[data.type]}</span>
+            <div>
+              <h3>{data.title}</h3>
+              <p>{data.summary}</p>
+            </div>
+            <time>{fmtDate(data.date)}</time>
+          </a>
+        ))}
+      </div>
+      <button id="more" hidden={items.length <= 8}>
+        加载更多 ↓
+      </button>
     </section>
 
     <!-- 视图二：知识图谱 -->
@@ -98,7 +68,9 @@ const latestIssue = digests[0]?.issue ?? digests.length;
         <div class="graph-toolbar">
           <span>蓝 = 条目 · 黑 = 实体 · 灰 = 标签，点击节点跳转</span>
           <span class="spacer"></span>
-          <button class="btn" id="graph-fit" type="button">适应画布</button>
+          <button class="btn" id="graph-fit" type="button">
+            适应画布
+          </button>
         </div>
         <div id="graph"></div>
       </div>
@@ -107,26 +79,24 @@ const latestIssue = digests[0]?.issue ?? digests.length;
     <!-- 视图三：时间线 -->
     <section class="view-panel" id="view-timeline" data-panel="timeline">
       <div class="timeline">
-        {
-          timeline.map((group) => (
-            <div class="tl-group">
-              <h4>{group.label}</h4>
-              {group.items.map((it) => (
-                <a
-                  class="tl-item"
-                  href={it.href}
-                  style={`--c:${TYPE_COLOR[it.type as keyof typeof TYPE_COLOR]}`}
-                >
-                  <span class="t">{it.title}</span>
-                  <span class="m">
-                    <span class="ty">{it.typeLabel}</span>
-                    <span>{it.dateShort}</span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          ))
-        }
+        {timeline.map((group) => (
+          <div class="tl-group">
+            <h4>{group.label}</h4>
+            {group.items.map((it) => (
+              <a
+                class="tl-item"
+                href={it.href}
+                style={`--c:${TYPE_COLOR[it.type as keyof typeof TYPE_COLOR]}`}
+              >
+                <span class="t">{it.title}</span>
+                <span class="m">
+                  <span class="ty">{it.typeLabel}</span>
+                  <span>{it.dateShort}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
 
@@ -250,52 +220,140 @@ const latestIssue = digests[0]?.issue ?? digests.length;
   });
 
   window.addEventListener('resize', () => chart?.resize());
-
-  // ---------- 历期速览：滚轮横滑 + 箭头翻期 ----------
-  const strip = document.getElementById('digest-strip') as HTMLElement | null;
-  if (strip) {
-    const cards = Array.from(strip.querySelectorAll<HTMLElement>('.digest-card'));
-    const step = () => (cards[0]?.offsetWidth ?? 520) + 16;
-
-    // 鼠标滚轮在速览上 → 横向滑动
-    strip.addEventListener(
-      'wheel',
-      (e) => {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-          const max = strip.scrollWidth - strip.clientWidth;
-          const next = strip.scrollLeft + e.deltaY;
-          if (next <= 0 || next >= max) return; // 边缘放行页面纵向滚动
-          e.preventDefault();
-          strip.scrollLeft = next;
-        }
-      },
-      { passive: false },
-    );
-
-    // 箭头
-    const wrap = strip.closest('.digest-strip-wrap');
-    wrap?.querySelector('.digest-nav.prev')?.addEventListener('click', () => {
-      strip.scrollBy({ left: -step(), behavior: 'smooth' });
-    });
-    wrap?.querySelector('.digest-nav.next')?.addEventListener('click', () => {
-      strip.scrollBy({ left: step(), behavior: 'smooth' });
-    });
-
-    // 箭头可用态 + 期数指示
-    const prevBtn = wrap?.querySelector<HTMLButtonElement>('.digest-nav.prev');
-    const nextBtn = wrap?.querySelector<HTMLButtonElement>('.digest-nav.next');
-    const posEl = document.getElementById('digest-pos');
-    const total = cards.length;
-
-    const sync = () => {
-      const idx = Math.round(strip.scrollLeft / step());
-      if (posEl && total > 0) posEl.textContent = `第 ${Math.min(idx + 1, total)} / ${total} 期`;
-      if (prevBtn) prevBtn.style.opacity = strip.scrollLeft <= 4 ? '0.25' : '1';
-      if (nextBtn)
-        nextBtn.style.opacity =
-          strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 4 ? '0.25' : '1';
-    };
-    strip.addEventListener('scroll', sync, { passive: true });
-    sync();
-  }
 </script>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-kind]');
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('.entry'));
+  const more = document.querySelector<HTMLButtonElement>('#more')!;
+  let limit = 8;
+  let kind = 'all';
+  function refresh() {
+    let count = 0;
+    for (const row of entries) {
+      const match = kind === 'all' || row.dataset.type === kind;
+      row.hidden = !match || ++count > limit;
+    }
+    more.hidden = count <= limit;
+  }
+  buttons.forEach(
+    (button) =>
+      (button.onclick = () => {
+        kind = button.dataset.kind!;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        limit = 8;
+        refresh();
+      }),
+  );
+  more.onclick = () => {
+    limit += 8;
+    refresh();
+  };
+</script>
+
+<style>
+  .seg-zone {
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0 8px;
+  }
+  h2 {
+    font: bold 25px var(--serif);
+  }
+  small {
+    font: 15px var(--mono);
+    color: #68655b;
+  }
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .filters button,
+  .filters a,
+  #more {
+    font-size: 14px;
+    padding: 10px 0;
+    color: #57564d;
+  }
+  .filters button[aria-pressed='true'] {
+    font-weight: bold;
+    color: var(--accent);
+    box-shadow: 0 2px var(--accent);
+  }
+  .filters a {
+    margin-left: auto;
+  }
+  .entry:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 18px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+  .entry span {
+    font-size: 13px;
+    line-height: 2;
+    color: var(--accent);
+  }
+  h3 {
+    font: bold 19px var(--serif);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .entry:hover h3,
+  .filters a:hover,
+  #more {
+    color: var(--accent);
+  }
+  time {
+    font: 13px/2 var(--mono);
+    color: #68655b;
+  }
+  .entry p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #535149;
+    margin-top: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #more:not([hidden]) {
+    display: block;
+    margin: 20px auto;
+  }
+  @media (max-width: 620px) {
+    .seg-zone {
+      gap: 8px;
+    }
+    .seg {
+      gap: 12px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    small {
+      font-size: 12px;
+    }
+    .filters {
+      gap: 10px;
+    }
+    .filters button,
+    .filters a {
+      font-size: 12px;
+    }
+    .entry:not([hidden]) {
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+    time {
+      grid-area: 1/2;
+    }
+    .entry div {
+      grid-column: 1/-1;
+    }
+  }
+</style>
