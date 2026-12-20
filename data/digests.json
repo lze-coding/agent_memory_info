@@ -1,5 +1,39 @@
 [
   {
+    "issue": 20,
+    "date": "2026-12-21 00:07",
+    "lead": "本期新增 4 条记录。",
+    "headline": "",
+    "picks": [
+      {
+        "label": "Losing Track of Sources: Measuring and Preventing Revocation Errors in Agent Memory Systems",
+        "text": "该文系统测量 Agent 记忆系统的撤销（revocation）错误：在 Graphiti、Mem0、Cognee 三个开源系统上，用 10 个场景、40 个双来源案例检验 over-retention 与 over-redaction 两类错误，指出根源是系统只记录写入来源而非声明级支持来源，并证明在 Mem0 上写入时附加支持集、撤销时剪枝可消除误删。",
+        "url": "https://arxiv.org/abs/2612.28144"
+      },
+      {
+        "label": "Quantifying Modality Contribution in Continuous User Memory",
+        "text": "该文研究个性化桌面 Agent 如何将连续多模态用户活动轨迹转化为持久记忆，量化屏幕像素、OCR 文本、无障碍树、交互元数据四类模态对记忆的贡献与互补性，并提出命题合并策略实现去冗余、时间信息编码与记忆增长控制，为构建紧凑高效的多模态 Agent 记忆提供了量化依据。",
+        "url": "https://arxiv.org/abs/2612.29118"
+      },
+      {
+        "label": "Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents",
+        "text": "该文将 Agent 上下文编辑（清理失效工具结果）建模为前缀缓存下的 rent-or-buy 调度问题：失效 token 每次调用产生缓存读取租金，清扫则需付出重算其后缀的代价。作者计算事后最优调度并提出 LazySweep，在累积租金达到当前价格时执行清扫，7215 个会话上与最优差距不超过 6.8%，为 Agent 记忆清理时机提供了原则性规则。",
+        "url": "https://arxiv.org/abs/2612.28038"
+      }
+    ],
+    "points": [
+      "**Losing Track of Sources: Measuring and Preventing Revocation Errors in Agent Memory Systems** 该文系统测量 Agent 记忆系统的撤销（revocation）错误：在 Graphiti、Mem0、Cognee 三个开源系统上，用 10 个场景、40 个双来源案例检验 over-retention 与 over-redaction 两类错误，指出根源是系统只记录写入来源而非声明级支持来源，并证明在 Mem0 上写入时附加支持集、撤销时剪枝可消除误删。",
+      "**Quantifying Modality Contribution in Continuous User Memory** 该文研究个性化桌面 Agent 如何将连续多模态用户活动轨迹转化为持久记忆，量化屏幕像素、OCR 文本、无障碍树、交互元数据四类模态对记忆的贡献与互补性，并提出命题合并策略实现去冗余、时间信息编码与记忆增长控制，为构建紧凑高效的多模态 Agent 记忆提供了量化依据。",
+      "**Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents** 该文将 Agent 上下文编辑（清理失效工具结果）建模为前缀缓存下的 rent-or-buy 调度问题：失效 token 每次调用产生缓存读取租金，清扫则需付出重算其后缀的代价。作者计算事后最优调度并提出 LazySweep，在累积租金达到当前价格时执行清扫，7215 个会话上与最优差距不超过 6.8%，为 Agent 记忆清理时机提供了原则性规则。"
+    ],
+    "counts": {
+      "total": 4,
+      "papers": 4,
+      "repos": 0,
+      "news": 0
+    }
+  },
+  {
     "issue": 19,
     "date": "2026-12-20 12:06",
     "lead": "本期新增 2 条记录。",
