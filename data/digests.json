@@ -1,5 +1,33 @@
 [
   {
+    "issue": 19,
+    "date": "2026-12-20 12:06",
+    "lead": "本期新增 2 条记录。",
+    "headline": "",
+    "picks": [
+      {
+        "label": "Substrate Before Synthesis: Facts, Abstractions, Perspectives, and Goals as a Provenance-Typed Memory for Agent Continuity",
+        "text": "该论文提出\"先底座后综合\"的 Agent 记忆设计原则：逐字保留原始观察并将每个结论链接到证据，实现为区分事实、抽象、观点与目标的类型化记忆模型 Proxiima（FAP+G）。在 LongMemEval-S 与 LoCoMo 上验证了溯源型记忆的检索收益，并发现摘要定位不优于直接检索事实。",
+        "url": "https://arxiv.org/abs/2612.28614"
+      },
+      {
+        "label": "VERGE-Mem: Counterfactual Policy Learning for Action-Conditioned Memory Intervention",
+        "text": "VERGE-Mem 将 Agent 记忆复用重构为「动作条件下的干预」问题：相关甚至已验证的记忆未必值得启用，滥用反而徒增成本。框架由失败记忆指明检查点，共享控制器决定是否探查及是否修订提案，经匹配回放验证修复，并在回归风险与额外算力约束下优化终端效用，全程无需微调底层 Agent。",
+        "url": "https://arxiv.org/abs/2612.27839"
+      }
+    ],
+    "points": [
+      "**Substrate Before Synthesis: Facts, Abstractions, Perspectives, and Goals as a Provenance-Typed Memory for Agent Continuity** 该论文提出\"先底座后综合\"的 Agent 记忆设计原则：逐字保留原始观察并将每个结论链接到证据，实现为区分事实、抽象、观点与目标的类型化记忆模型 Proxiima（FAP+G）。在 LongMemEval-S 与 LoCoMo 上验证了溯源型记忆的检索收益，并发现摘要定位不优于直接检索事实。",
+      "**VERGE-Mem: Counterfactual Policy Learning for Action-Conditioned Memory Intervention** VERGE-Mem 将 Agent 记忆复用重构为「动作条件下的干预」问题：相关甚至已验证的记忆未必值得启用，滥用反而徒增成本。框架由失败记忆指明检查点，共享控制器决定是否探查及是否修订提案，经匹配回放验证修复，并在回归风险与额外算力约束下优化终端效用，全程无需微调底层 Agent。"
+    ],
+    "counts": {
+      "total": 2,
+      "papers": 2,
+      "repos": 0,
+      "news": 0
+    }
+  },
+  {
     "issue": 18,
     "date": "2026-12-20 00:04",
     "lead": "本期新增 1 条记录。",
