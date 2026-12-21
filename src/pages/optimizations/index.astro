@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import OptimizationCard from '../../components/OptimizationCard.astro';
+import { withBase } from '../../lib/content';
+import { getOptimizations, groupByRepo } from '../../lib/optimizations';
+
+const opts = await getOptimizations();
+const groups = groupByRepo(opts);
+const repoCount = groups.length;
+const branchCount = new Set(
+  groups.flatMap((g) => g.branches.map((b) => `${g.label}@${b}`)),
+).size;
+
+const TEMPLATE_URL =
+  'https://github.com/yiwang-one/agent_memory_info/blob/main/src/content/optimizations/_template.md';
+
+const FIELDS = [
+  ['优化点详述', 'Markdown 正文（下面的二级标题即小节）：问题定位、改动内容、风险与回退、复现'],
+  ['源码分支', 'branches：在源码的哪些分支上做的优化，可附说明与分支链接'],
+  ['PR', 'pr：PR 链接、编号与状态（open / merged / draft / closed / local）'],
+  ['机器环境', 'environment：CPU / GPU / 内存 / 系统 / 运行时等键值'],
+  ['性能验证', 'verification：怎么验证的（method）+ 优化前后指标（metrics）+ 结论'],
+];
+---
+
+<Base
+  title="优化点 · Agent Memory Info"
+  description="本地合入 Agent 记忆开源仓库的优化记录：源码分支、PR、机器环境与性能验证"
+>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>优化点<span class="count">{opts.length} 条</span></h1>
+      <p>本地合入记忆开源仓库的优化记录：源码分支、PR、机器环境与性能验证</p>
+    </div>
+
+    {
+      opts.length > 0 && (
+        <div class="dist">
+          <div>
+            <b>{opts.length}</b>
+            <span>优化点</span>
+          </div>
+          <div>
+            <b>{repoCount}</b>
+            <span>开源仓库</span>
+          </div>
+          <div>
+            <b>{branchCount}</b>
+            <span>源码分支</span>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      groups.length === 0 ? (
+        <div class="opt-empty">
+          <h2>还没有发布的优化点</h2>
+          <p>
+            新增一条记录：复制
+            <a href={TEMPLATE_URL} target="_blank" rel="noreferrer">
+              <code>src/content/optimizations/_template.md</code>
+            </a>
+            为 <code>&lt;仓库&gt;-&lt;主题&gt;.md</code>，填好后把 <code>status</code> 改成{' '}
+            <code>published</code> 即可出现在这里。
+          </p>
+          <dl class="opt-fields">
+            {FIELDS.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : (
+        groups.map((g) => (
+          <section class="opt-repo">
+            <div class="opt-repo-head">
+              <h2>
+                <a href={g.url} target="_blank" rel="noreferrer">
+                  {g.label} ↗
+                </a>
+              </h2>
+              <span class="opt-repo-count">{g.items.length} 条优化</span>
+            </div>
+
+            <div class="opt-repo-branches">
+              <span class="ty">源码分支</span>
+              {g.branches.map((b) => (
+                <code class="branch-chip">{b}</code>
+              ))}
+            </div>
+
+            <div class="grid">
+              {g.items.map((o) => (
+                <OptimizationCard opt={o} />
+              ))}
+            </div>
+          </section>
+        ))
+      )
+    }
+
+    <p style="margin-top:34px">
+      <a class="btn" href={withBase('/')}>← 返回首页</a>
+    </p>
+  </div>
+</Base>

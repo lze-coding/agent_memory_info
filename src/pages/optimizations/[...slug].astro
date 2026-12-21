@@ -1,0 +1,224 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fmtDate, fmtShort, withBase } from '../../lib/content';
+import {
+  OPT_COLOR,
+  branchesOf,
+  entitiesOfOpt,
+  getOptimizations,
+  optHref,
+  prNumberText,
+  prStatusLabel,
+  repoLabel,
+  repoSlug,
+  repoUrl,
+  type Optimization,
+} from '../../lib/optimizations';
+
+export async function getStaticPaths() {
+  const opts = await getOptimizations();
+  return opts.map((opt) => ({ params: { slug: opt.id }, props: { opt } }));
+}
+
+interface Props {
+  opt: Optimization;
+}
+
+const { opt } = Astro.props;
+const { Content } = await render(opt);
+const d = opt.data;
+
+const branches = branchesOf(opt);
+const entities = entitiesOfOpt(opt);
+const tags = d.tags ?? [];
+const metrics = d.verification.metrics ?? [];
+const hasNote = metrics.some((m) => m.note);
+const hasBody = Boolean(opt.body && opt.body.trim());
+const pr = d.pr;
+const prNum = prNumberText(pr.number);
+const prLabel = prStatusLabel(pr.status);
+const envList = Array.isArray(d.environment) ? d.environment : [];
+const envText = typeof d.environment === 'string' ? d.environment : '';
+
+const all = await getOptimizations();
+const related = all
+  .filter((o) => o.id !== opt.id && repoSlug(o.data.repo) === repoSlug(d.repo))
+  .slice(0, 4);
+---
+
+<Base title={`${d.title} · 优化点 · Agent Memory Info`} description={d.summary}>
+  <div class="wrap">
+    <article class="article">
+      <a class="back" href={withBase('/optimizations')}>‹ 返回优化点列表</a>
+
+      <div class="eyebrow">
+        <span style={`color:${OPT_COLOR}`}>优化点</span> · <b>{repoLabel(d.repo)}</b> · {fmtDate(d.date)}
+      </div>
+
+      <h1 class="title">{d.title}</h1>
+
+      <div class="meta-row">
+        <a class="srclink" href={repoUrl(d.repo)} target="_blank" rel="noreferrer">
+          {repoLabel(d.repo)} ↗
+        </a>
+        {prNum && <span class={`pr-badge ${pr.status}`}>PR #{prNum} · {prLabel}</span>}
+        {
+          entities.map((e) => (
+            <a class="chip entity" href={withBase(`/entities/${encodeURIComponent(e)}`)}>
+              {e}
+            </a>
+          ))
+        }
+        {
+          tags.map((t) => (
+            <a class="chip" href={withBase(`/tags/${encodeURIComponent(t)}`)}>
+              #{t}
+            </a>
+          ))
+        }
+      </div>
+
+      {
+        d.summary && (
+          <div class="absblk">
+            <div class="lb">摘要</div>
+            <p>{d.summary}</p>
+          </div>
+        )
+      }
+
+      {
+        metrics.length > 0 && (
+          <div class="opt-metrics-grid">
+            {metrics.map((m) => (
+              <div class="opt-metric-card">
+                <div class="opt-metric-name">{m.name}</div>
+                <div class="opt-metric-values">
+                  <span class="before">{m.before}</span>
+                  <i>→</i>
+                  <span class="after">{m.after}</span>
+                </div>
+                {m.delta && <div class="opt-metric-delta">{m.delta}</div>}
+                {m.note && <div class="opt-metric-note">{m.note}</div>}
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        hasBody && (
+          <>
+            <h2 class="section-title">优化点详述</h2>
+            <div class="prose">
+              <Content />
+            </div>
+          </>
+        )
+      }
+
+      <h2 class="section-title">源码分支</h2>
+      <ul class="opt-branches">
+        {branches.map((b) => (
+          <li>
+            <code class="branch-name">{b.name}</code>
+            {b.note && <span class="branch-note">{b.note}</span>}
+            {b.url && (
+              <a class="branch-link" href={b.url} target="_blank" rel="noreferrer">
+                查看分支 ↗
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <h2 class="section-title">PR</h2>
+      <div class="opt-panel opt-pr">
+        <div class="opt-pr-line">
+          <span class={`pr-badge ${pr.status}`}>{prLabel}</span>
+          {
+            pr.url ? (
+              <a class="opt-pr-link" href={pr.url} target="_blank" rel="noreferrer">
+                {prNum ? `PR #${prNum}` : '查看 PR'} ↗
+              </a>
+            ) : (
+              <span class="opt-pr-link muted">{prNum ? `PR #${prNum}` : '尚未提交 PR'}</span>
+            )
+          }
+        </div>
+        {pr.note && <p class="opt-panel-text">{pr.note}</p>}
+      </div>
+
+      <h2 class="section-title">机器环境</h2>
+      <div class="opt-panel">
+        {
+          envList.length > 0 ? (
+            <dl class="opt-env">
+              {envList.map((e) => (
+                <div>
+                  <dt>{e.label}</dt>
+                  <dd>{e.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p class="opt-panel-text">{envText || '未填写'}</p>
+          )
+        }
+      </div>
+
+      <h2 class="section-title">性能验证</h2>
+      <div class="opt-panel">
+        <div class="opt-verify-lb">怎么验证的</div>
+        <p class="opt-method">{d.verification.method}</p>
+
+        {
+          metrics.length > 0 && (
+            <div class="opt-table-wrap">
+              <table class="opt-table">
+                <thead>
+                  <tr>
+                    <th>指标</th>
+                    <th>优化前</th>
+                    <th>优化后</th>
+                    <th>变化</th>
+                    {hasNote && <th>备注</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics.map((m) => (
+                    <tr>
+                      <td>{m.name}</td>
+                      <td class="num">{m.before}</td>
+                      <td class="num after">{m.after}</td>
+                      <td class="num delta">{m.delta || '—'}</td>
+                      {hasNote && <td class="note">{m.note || ''}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        }
+
+        {d.verification.conclusion && <p class="opt-conclusion">{d.verification.conclusion}</p>}
+      </div>
+
+      {
+        related.length > 0 && (
+          <>
+            <h2 class="section-title">同仓库的其他优化点</h2>
+            {related.map((r) => (
+              <a class="relrow" href={optHref(r)}>
+                <b>{r.data.title}</b>
+                <span style={`color:${OPT_COLOR}`}>优化点</span>
+                <span>{fmtShort(r.data.date)}</span>
+              </a>
+            ))}
+          </>
+        )
+      }
+    </article>
+  </div>
+</Base>

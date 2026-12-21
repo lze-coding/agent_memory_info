@@ -21,3 +21,11 @@
 > - 上传前运行 npm run build，检查精选链接均能打开对应详情。沿用已有上传流程。
 
 旧数据只有 lead 和 points 或 summary 时仍能阅读。若精选链接无法匹配已发布条目，页面只显示文字。
+
+## 优化点（人工维护）
+
+`src/content/optimizations/` 存放本地合入记忆开源仓库的优化记录，由人工维护，采集流水线不会改动它。`_template.md` 是模板，不会出现在站点上。
+
+- 新增：复制 `_template.md` 为 `<仓库>-<主题>.md`，填写 `repo`、`branches`（源码分支列表）、`pr`、`environment`、`verification` 与正文，最后把 `status` 改成 `published`。
+- `status: draft` 的条目只做 schema 校验，不会生成页面。
+- 优化点会自动出现在 `/optimizations` 列表、对应仓库详情页、实体页与标签页；`/optimizations` 按仓库分组并列出各仓库涉及的源码分支。
