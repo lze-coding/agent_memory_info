@@ -1,0 +1,89 @@
+---
+import Learning from '../../../layouts/Learning.astro';
+import { routes, concepts } from '../../../lib/curriculum';
+import { learn, number } from '../../../lib/study';
+import Progress from '../../../components/Progress.astro';
+export function getStaticPaths() {
+  return routes.map((r) => ({ params: { route: r.id }, props: { r } }));
+}
+interface Props {
+  r: (typeof routes)[number];
+}
+const { r } = Astro.props;
+const url = (id: string) => learn('concepts/' + id) + '?path=' + r.id;
+---
+
+<Learning title={r.title} section="routes" description={r.goal}>
+  <header class="intro">
+    <div class="marker">
+      {r.audience}路线 · {r.ids.length} 节
+    </div>
+    <h1>{r.title}</h1>
+    <p>{r.goal}</p>
+  </header>
+  <div class="split">
+    <section>
+      <div class="row">
+        <h2>课程目录</h2>
+        <small id="count"></small>
+      </div>
+      {r.ids.map((id, i) => (
+        <div class="lesson ruled">
+          <input type="checkbox" data-check={id} id={id} aria-label={'标记已学：' + concepts[id].title} />
+          <a href={url(id)}>
+            <span class="byline">{number(i)}　</span>
+            <b>{concepts[id].title}</b>
+            <p>{concepts[id].question}</p>
+          </a>
+        </div>
+      ))}
+    </section>
+    <aside>
+      <a class="action" id="resume" href={url(r.ids[0])}>
+        从第一节开始 →
+      </a>
+      <p class="byline" id="save-info">
+        勾选已完成的小节，进度仅保存在当前浏览器。
+      </p>
+      <h2>结课练习</h2>
+      <p>{r.assignment}</p>
+      <div class="terms ruled">
+        <a href={learn('lab')}>交互实验 →</a>
+        <a href={learn('guides')}>论文研读 →</a>
+      </div>
+    </aside>
+  </div>
+  <Progress />
+</Learning>
+<style>
+  .lesson {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .lesson a {
+    flex: 1;
+  }
+  .lesson p {
+    font-size: 15px;
+    color: var(--dim);
+  }
+  input {
+    accent-color: var(--ink);
+    width: 17px;
+    height: 17px;
+  }
+  #save-info {
+    margin-top: 12px;
+  }
+  @media (max-width: 780px) {
+    aside {
+      grid-row: 1;
+      margin: 0;
+      padding: 14px 0;
+    }
+    aside h2 {
+      margin-top: 16px;
+    }
+  }
+</style>

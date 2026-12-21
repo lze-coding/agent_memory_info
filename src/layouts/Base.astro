@@ -10,7 +10,7 @@ interface Props {
 
 const {
   title = 'Agent Memory Info · Agent 记忆领域知识库',
-  description = '追踪 Agent 记忆领域的论文、开源仓库与行业资讯，构建团队共享的领域知识图谱。',
+  description = '从概念、论文、专题和交互实验学习 Agent 记忆，追踪研究与开源进展。',
 } = Astro.props;
 ---
 
@@ -22,7 +22,7 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f5f5f7" />
+    <meta name="theme-color" content="#fcfbf7" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -36,7 +36,7 @@ const {
 
     <footer class="site-footer">
       <div class="wrap">
-        <span>Agent Memory Info · 团队内部知识库，由采集流水线自动更新</span>
+        <span>Agent Memory Info · <a href={withBase('/learn/')}>学习中心</a></span>
         <span>
           <a href="https://github.com/yiwang-one/agent_memory_info" target="_blank" rel="noreferrer">GitHub</a>
           <span style="opacity:.4"> · </span>

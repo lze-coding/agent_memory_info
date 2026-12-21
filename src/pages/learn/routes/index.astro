@@ -1,0 +1,31 @@
+---
+import Learning from '../../../layouts/Learning.astro';
+import { routes } from '../../../lib/curriculum';
+import { learn, number } from '../../../lib/study';
+---
+
+<Learning title="学习路线" section="routes" description="按入门、开发、研究三条路线学习记忆系统。">
+  <header class="intro">
+    <h1>学习路线</h1>
+    <p>每一节都有案例和自测。进度保存在当前浏览器，同一概念在不同路线中共享完成状态。</p>
+  </header>
+  {routes.map((r, i) => (
+    <a class="chapter ruled" href={learn('routes/' + r.id)}>
+      <span class="no">{number(i)}</span>
+      <div>
+        <small>
+          {r.audience} · {r.ids.length} 节
+        </small>
+        <h2>{r.title}</h2>
+        <p>{r.goal}</p>
+        <p>结课练习　{r.assignment}</p>
+      </div>
+      <span class="plainlink">查看课程 →</span>
+    </a>
+  ))}
+</Learning>
+<style>
+  .chapter h2 {
+    margin: 4px 0;
+  }
+</style>

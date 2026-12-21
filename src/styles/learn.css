@@ -1,0 +1,271 @@
+.learn {
+  --ink: #235747;
+  --dim: #64635c;
+  --heat: var(--accent);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.learn a:hover,
+.learn summary:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.learn :is(a, button, select, summary, input):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.learn .subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 30px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.learn [aria-current='page'],
+.learn .marker {
+  color: var(--heat);
+  font-weight: 600;
+}
+.learn .byline,
+.learn .marker,
+.learn small {
+  font-size: 14px;
+}
+.learn .byline,
+.learn small {
+  color: var(--dim);
+}
+.learn h1,
+.learn h2,
+.learn h3 {
+  font-family: var(--serif);
+  line-height: 1.34;
+}
+.learn h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  margin: 10px 0 18px;
+  text-wrap: balance;
+}
+.learn h2 {
+  font-size: 26px;
+  margin: 32px 0 12px;
+}
+.learn h3 {
+  font-size: 21px;
+  margin: 0 0 8px;
+}
+.learn .intro {
+  padding: 32px 0 29px;
+  border-bottom: 2px solid var(--text);
+}
+.learn .intro p {
+  max-width: 44em;
+  color: #494941;
+  font-size: 17px;
+}
+.learn .split {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  gap: 6%;
+  align-items: start;
+}
+.learn aside {
+  padding-left: 26px;
+  border-left: 1px solid var(--rule);
+  margin: 34px 0;
+}
+.learn aside h2:first-child,
+.learn aside h3:first-child {
+  margin-top: 0;
+}
+.learn .ruled {
+  border-bottom: 1px solid var(--rule);
+  padding: 18px 0;
+}
+.learn .chapter {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+}
+.learn .chapter h3 {
+  color: var(--text);
+  margin: 0;
+  font-size: 22px;
+}
+.learn .chapter:hover h3 {
+  color: var(--heat);
+}
+.learn .chapter p {
+  font-size: 15px;
+  color: #494941;
+  margin: 4px 0;
+}
+.learn .no {
+  font: italic 24px var(--serif);
+  color: var(--heat);
+  font-variant-numeric: tabular-nums;
+}
+.learn .plainlink,
+.learn .copy a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #97ada1;
+}
+.learn .terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 20px;
+}
+.learn .terms a {
+  font-size: 15px;
+  color: var(--ink);
+}
+.learn .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.learn .copy {
+  font-size: 17px;
+  line-height: 1.95;
+}
+.learn .copy p,
+.learn .copy ul,
+.learn .copy ol {
+  margin: 12px 0;
+}
+.learn .copy ul {
+  padding-left: 1.5em;
+  list-style: disc;
+}
+.learn .copy :is(pre, table) {
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+  font-size: 14px;
+}
+.learn .copy :is(th, td) {
+  border: 1px solid var(--rule);
+  padding: 6px 10px;
+}
+.learn .copy pre {
+  padding: 16px;
+}
+.learn details {
+  margin: 16px 0;
+  border-block: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.learn summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.learn details p {
+  margin: 12px 0 4px;
+}
+.learn .action {
+  display: inline-block;
+  cursor: pointer;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 16px;
+}
+.learn .action:hover,
+.learn .action[aria-pressed='true'] {
+  color: white;
+  background: var(--ink);
+  text-decoration: none;
+}
+.learn .notes {
+  margin-top: 26px;
+  border-left: 3px solid var(--ink);
+  padding: 3px 0 3px 18px;
+}
+.learn .notes p {
+  margin: 6px 0;
+}
+.learn .trail {
+  margin: 25px 0;
+  border-top: 1px solid var(--text);
+  padding: 18px 0;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.learn .trail[hidden] {
+  display: none;
+}
+.learn input[type='search'] {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--dim);
+  color: var(--text);
+  font: inherit;
+  max-width: 100%;
+  padding: 5px 0;
+}
+.learn :is(h2, h3, section) {
+  scroll-margin-top: 18px;
+}
+@media (max-width: 780px) {
+  .learn .split {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .learn aside {
+    border-left: 0;
+    padding: 22px 0;
+    border-top: 1px solid var(--rule);
+    margin: 20px 0;
+  }
+  .learn .subnav {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap: 8px;
+    font-size: 13px;
+  }
+  .learn .intro {
+    padding: 22px 0;
+  }
+  .learn .intro p,
+  .learn .copy {
+    font-size: 16px;
+  }
+  .learn h2 {
+    font-size: 23px;
+    margin-top: 24px;
+  }
+  .learn .chapter {
+    grid-template-columns: 27px minmax(0, 1fr);
+    gap: 5px 9px;
+  }
+  .learn .chapter > :nth-child(3) {
+    grid-column: 2;
+  }
+  .learn .chapter h3 {
+    font-size: 20px;
+  }
+  .learn .no {
+    font-size: 20px;
+  }
+  .learn .row {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

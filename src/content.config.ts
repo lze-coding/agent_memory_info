@@ -42,4 +42,21 @@ const repos = defineCollection({
   schema: baseSchema.extend({ type: z.literal('repo') }),
 });
 
-export const collections = { papers, news, repos };
+const study = defineCollection({
+  loader: glob({ pattern: '{guides,concepts,topics}/*.md', base: './src/content/study' }),
+  schema: z.object({
+    status: z.enum(['draft', 'published']).default('draft'),
+    title: z.string().trim().min(1),
+    summary: z.string().trim().min(1),
+    url: z.string().url().startsWith('https://'),
+    paper: z.string().optional(),
+    scope: z.enum(['abstract', 'full']).optional(),
+    level: z.enum(['入门', '进阶', '研究']).default('进阶'),
+    minutes: z.number().int().positive().optional(),
+    concepts: z.array(z.string()).default([]),
+    question: z.string().trim().min(1),
+    answer: z.string().trim().min(1),
+  }),
+});
+
+export const collections = { papers, news, repos, study };

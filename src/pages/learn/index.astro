@@ -1,0 +1,155 @@
+---
+import Learning from '../../layouts/Learning.astro';
+import { routes, topics, concepts } from '../../lib/curriculum';
+import { learn, number, readingList } from '../../lib/study';
+const guides = await readingList();
+const full = guides.filter((g) => g.article?.data.scope === 'full');
+---
+
+<Learning title="学习中心" description="按学习路线理解 Agent 记忆，查概念、读论文，亲手解决记忆冲突。">
+  <div class="feature">
+    <header>
+      <div class="marker">Agent 记忆 · 学习中心</div>
+      <h1>
+        「这次坐过道」
+        <br />
+        会改变下次的选择吗？
+      </h1>
+      <p>用两次订票，观察助手怎样保存长期偏好、处理临时例外，以及一次错误覆盖会留下什么后果。</p>
+      <a class="plainlink" href={learn('lab')}>
+        动手做一次记忆实验 →
+      </a>
+    </header>
+    <div class="sketch" aria-label="长期偏好和本次例外同时存在的示例">
+      <div class="byline">订座记录　／　有效范围</div>
+      <div class="track">
+        <b>靠窗</b>
+        <div>
+          <span></span>
+        </div>
+      </div>
+      <div class="track short">
+        <b>过道</b>
+        <div>
+          <span></span>
+        </div>
+      </div>
+      <div class="ticks">
+        <span>上次</span>
+        <span>本次</span>
+        <span>下次</span>
+      </div>
+    </div>
+  </div>
+  <div class="split">
+    <section>
+      <div class="row">
+        <h2>选择学习路线</h2>
+        <a class="plainlink" href={learn('routes')}>
+          全部路线
+        </a>
+      </div>
+      {routes.map((r, i) => (
+        <a class="chapter ruled" href={learn('routes/' + r.id)}>
+          <span class="no">{number(i)}</span>
+          <div>
+            <h3>{r.title}</h3>
+            <p>{r.goal}</p>
+          </div>
+          <small>{r.ids.length} 节</small>
+        </a>
+      ))}
+      <div class="row">
+        <h2>论文研读</h2>
+        <a class="plainlink" href={learn('guides')}>
+          全部 {guides.length} 篇
+        </a>
+      </div>
+      {[...full, ...guides.filter((g) => !full.includes(g))].slice(0, 3).map((g) => (
+        <a class="row ruled" href={learn('guides/' + g.id)}>
+          <b>{g.title}</b>
+          <small>{g.label}</small>
+        </a>
+      ))}
+    </section>
+    <aside>
+      <h2>技术地图</h2>
+      <p class="byline">
+        {topics.length} 个专题 · {Object.keys(concepts).length} 个核心概念
+      </p>
+      {topics.map((t) => (
+        <a class="row ruled" href={learn('topics/' + t.id)}>
+          {t.title}
+          <small>→</small>
+        </a>
+      ))}
+      <div class="terms ruled">
+        <a href={learn('map')}>展开地图</a>
+        <a href={learn('concepts')}>查概念</a>
+      </div>
+    </aside>
+  </div>
+</Learning>
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 8%;
+    align-items: center;
+    padding: 42px 0;
+    border-bottom: 2px solid var(--text);
+  }
+  header p {
+    max-width: 29em;
+    margin: 0 0 16px;
+  }
+  .sketch {
+    padding: 24px 28px 30px;
+    background: #f2f1e9;
+  }
+  .track {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    align-items: center;
+    margin: 22px 0;
+    color: var(--ink);
+  }
+  .track div {
+    background: repeating-linear-gradient(90deg, #cdcabe 0px, #cdcabe 1px, transparent 1px, transparent 50%);
+    border-right: 1px solid #cdcabe;
+    padding: 12px 0;
+  }
+  .track span {
+    display: block;
+    height: 10px;
+    background: currentColor;
+  }
+  .short {
+    color: var(--heat);
+  }
+  .short span {
+    margin: auto;
+    width: 32%;
+  }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-left: 40px;
+    margin-right: -12px;
+    font-size: 13px;
+    color: var(--dim);
+  }
+  @media (max-width: 780px) {
+    .feature {
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding: 24px 0;
+    }
+    .sketch {
+      padding: 12px 18px;
+    }
+    .track {
+      margin: 7px 0;
+    }
+  }
+</style>

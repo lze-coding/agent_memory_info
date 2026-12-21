@@ -1,5 +1,11 @@
 ﻿# Trae 定时任务与首页简报
 
+## 学习中心
+
+定时更新时一并执行 [.trae/rules/learning.md](.trae/rules/learning.md)。首批任务和资料格式见 [docs/trae-learning.md](docs/trae-learning.md)。仅由 Trae 搜集、处理、核对资料。构建端只读取本地已发布文章，不请求模型或论文站点。不要把未完成的稿件当成全文精读。
+
+## 研究简报
+
 首页构建时读取 data/digests.json，数组第一项为最新一期。第 17 期是完整示例。
 
 如果定时任务调用 scripts/pipeline.py，继续使用原命令。脚本按初筛得分取前 30 条供模型选材，根据返回的编号从原始记录填入链接。模型不可用时按得分展示最多三条原始摘要。没有新增时保留上一期。

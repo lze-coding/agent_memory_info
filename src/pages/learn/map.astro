@@ -1,0 +1,82 @@
+---
+import Learning from '../../layouts/Learning.astro';
+import { topics, concepts } from '../../lib/curriculum';
+import { learn, number } from '../../lib/study';
+---
+
+<Learning
+  title="记忆技术地图"
+  section="map"
+  description="从记忆类型到评测治理，沿五个技术专题探索 Agent 记忆。"
+>
+  <header class="intro">
+    <h1>记忆技术地图</h1>
+    <p>横向看每个问题涉及的概念，纵向从一段对话走到完整的记忆系统。</p>
+  </header>
+  {topics.map((t, i) => (
+    <section class="branch">
+      <span class="no">{number(i)}</span>
+      <a href={learn('topics/' + t.id)}>
+        <h2>{t.title} →</h2>
+        <p>{t.question}</p>
+      </a>
+      <div>
+        {t.ids.map((id) => (
+          <a href={learn('concepts/' + id)}>{concepts[id].title}</a>
+        ))}
+      </div>
+    </section>
+  ))}
+  <div class="trail">
+    <a href={learn('routes')}>按学习路线阅读 →</a>
+    <a class="plainlink" href={learn('lab')}>
+      试试临时偏好实验 →
+    </a>
+  </div>
+</Learning>
+<style>
+  .branch {
+    display: grid;
+    grid-template-columns: 42px 36% 1fr;
+    gap: 20px;
+    align-items: center;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .branch h2 {
+    margin: 0 0 5px;
+    font-size: 23px;
+  }
+  .branch p {
+    font-size: 15px;
+    color: var(--dim);
+  }
+  .branch div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    border-left: 1px solid var(--rule);
+    padding-left: 24px;
+    color: var(--ink);
+  }
+  .branch:last-of-type {
+    border: 0;
+  }
+  @media (max-width: 800px) {
+    .branch {
+      grid-template-columns: 32px 1fr;
+      gap: 15px;
+    }
+    .branch div {
+      grid-column: 1/-1;
+      padding: 0;
+      border: 0;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 420px) {
+    .branch div {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

@@ -238,15 +238,17 @@ def gen_digest(published: list[dict]) -> None:
 def git_push(message: str) -> None:
     def git(*args: str) -> None:
         subprocess.run(["git", "-C", str(ROOT), *args], check=True)
-    git("add", "-A")
+    # Trae 的内容推送只包含资料和简报，不夹带工作区中的页面或配置改动。
+    paths = ["src/content", "data/digests.json"]
+    git("add", "-A", "--", *paths)
     result = subprocess.run(
-        ["git", "-C", str(ROOT), "status", "--porcelain"],
+        ["git", "-C", str(ROOT), "status", "--porcelain", "--", *paths],
         capture_output=True, text=True,
     )
     if not result.stdout.strip():
         print("[pipeline] nothing to commit", file=sys.stderr)
         return
-    git("-c", "commit.gpgsign=false", "commit", "-m", message)
+    git("-c", "commit.gpgsign=false", "commit", "--only", "-m", message, "--", *paths)
     git("push")
     print("[pipeline] pushed", file=sys.stderr)
 
@@ -254,6 +256,7 @@ def git_push(message: str) -> None:
 def main() -> None:
     no_push = "--no-push" in sys.argv
     no_llm = "--no-llm" in sys.argv
+    print("[Trae] 学习中心交付规范：.trae/rules/learning.md 和 docs/trae-learning.md", file=sys.stderr)
 
     # 1) 三路抓取
     papers = run_fetch("fetch_arxiv")

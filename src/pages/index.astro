@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Briefing from '../components/Briefing.astro';
+import { learn } from '../lib/study';
 import { getPublished, TYPE_COLOR, TYPE_LABEL, hrefOf, fmtDate, withBase } from '../lib/content';
 
 import { buildGraph } from '../lib/graph';
@@ -15,6 +16,14 @@ const filters = ['paper', 'repo', 'news'] as const;
 <Base>
   <div class="wrap">
     <Briefing items={items} />
+    <nav class="study-links" aria-label="学习入口" data-pagefind-ignore>
+      <a href={learn()}><b>学习中心</b></a>
+      <a href={learn('routes')}>学习路线</a>
+      <a href={learn('concepts')}>概念百科</a>
+      <a href={learn('guides')}>论文研读</a>
+      <a href={learn('map')}>技术地图</a>
+      <a href={learn('lab')}>交互实验 →</a>
+    </nav>
     <div class="seg-zone">
       <h2>
         资料库 <small>{items.length}</small>
@@ -251,6 +260,17 @@ const filters = ['paper', 'repo', 'news'] as const;
 </script>
 
 <style>
+  .study-links {
+    display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap;
+    border-bottom:1px solid var(--rule);padding:18px 0;font-size:14px;
+  }
+  .study-links b {font:bold 21px var(--serif)}
+  .study-links a:hover {text-decoration:underline}
+  .study-links a:last-child {color:#235747;margin-left:auto}
+  @media(max-width:850px){
+    .study-links {gap:10px 14px;font-size:13px}
+    .study-links a:first-child,.study-links a:last-child{width:100%}
+  }
   .seg-zone {
     justify-content: space-between;
     align-items: center;

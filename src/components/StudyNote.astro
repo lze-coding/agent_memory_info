@@ -1,0 +1,46 @@
+---
+import { render } from 'astro:content';
+import { type Study, learn } from '../lib/study';
+import { concepts } from '../lib/curriculum';
+interface Props {
+  entry: Study;
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+---
+
+<div class="notes">
+  <div class="marker">
+    {d.scope === 'full' ? '全文精读' : d.scope === 'abstract' ? '摘要导读' : '延伸阅读'} · Trae 辅助整理
+  </div>
+  <p>{d.summary}</p>
+  <a class="plainlink" href={d.url} target="_blank" rel="noreferrer">
+    对照原文 ↗
+  </a>
+</div>
+{headings.length > 1 && (
+  <nav class="terms ruled" aria-label="文章目录">
+    {headings
+      .filter((h) => h.depth === 2)
+      .map((h) => (
+        <a href={'#' + h.slug}>{h.text}</a>
+      ))}
+  </nav>
+)}
+<div class="copy">
+  <Content />
+</div>
+<h2>读后自测</h2>
+<p>{d.question}</p>
+<details>
+  <summary>查看参考答案</summary>
+  <p>{d.answer}</p>
+</details>
+{d.concepts.length > 0 && (
+  <div class="terms">
+    {d.concepts.map((id) => (
+      <a href={learn('concepts/' + id)}>{concepts[id].title}</a>
+    ))}
+  </div>
+)}

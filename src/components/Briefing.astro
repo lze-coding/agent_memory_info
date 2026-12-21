@@ -1,6 +1,6 @@
 ﻿---
 import { getDigests, digestParts, boldify } from '../lib/digest';
-import { hrefOf, type Item } from '../lib/content';
+import { hrefOf, withBase, type Item } from '../lib/content';
 interface Props {
   items: Item[];
 }
@@ -24,11 +24,19 @@ const issues = getDigests().map((d) => ({ ...d, ...digestParts(d) }));
       {issues.map((d, i) => (
         <article hidden={i !== 0}>
           <div class="focus">
-            <div class="meta">
-              本期收录 {d.counts.total} 条　／　{d.date.slice(11)} 更新
-            </div>
-            <h2 class:list={{ legacy: !d.headline }} set:html={boldify(d.headline || d.lead || '本期速览')} />
-            {d.headline && <p set:html={boldify(d.lead)} />}
+            <div class="meta">本期收录 {d.counts.total} 条　／　{d.date.slice(11)} 更新</div>
+            {d.headline || (d.lead && !/^本期新增\s*\d+\s*条/.test(d.lead)) ? (
+              <>
+                <h2 class:list={{ legacy: !d.headline }} set:html={boldify(d.headline || d.lead)} />
+                {d.headline && <p set:html={boldify(d.lead)} />}
+              </>
+            ) : (
+              <div class="lesson">
+                <h2>一句「这次坐过道」，<br/>该记多久？</h2>
+                <p>先让助手记住你平时喜欢靠窗，再试试它如何处理临时要求。改变写入方式，看看下次订座会发生什么。</p>
+                <a href={withBase('/learn/lab/')}>学习中心 · 交互实验 →</a>
+              </div>
+            )}
           </div>
           {d.picks?.length ? (
             <div class="picks">
@@ -115,6 +123,12 @@ const issues = getDigests().map((d) => ({ ...d, ...digestParts(d) }));
   }
   a {
     display: block;
+  }
+  .lesson a {
+    margin-top: 18px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 5px;
   }
   a + a,
   li + li {

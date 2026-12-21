@@ -14,6 +14,7 @@ import {
   type Item,
 } from '../../lib/content';
 import { entityDescription } from '../../lib/entities';
+import { learn, readingList } from '../../lib/study';
 
 export async function getStaticPaths() {
   const items = await getPublished();
@@ -29,6 +30,9 @@ const { Content } = await render(item);
 const entities = entitiesOf(item);
 const tags = item.data.tags ?? [];
 const d = item.data;
+const guide = d.type==='paper' ? (await readingList()).find(g =>
+  g.article?.data.paper===item.id || g.article?.data.url===d.url || g.sheet?.paper===item.id
+) : undefined;
 const hasBody = Boolean(d.bullets?.length);
 
 // 相关条目：与本文共享实体的其他条目
@@ -62,6 +66,7 @@ const backLabel = `‹ 返回${TYPE_LABEL[d.type]}列表`;
       )}
 
       <div class="meta-row">
+        {guide && <a class="srclink" href={learn('guides/'+guide.id)}>{guide.label} →</a>}
         <a class="srclink" href={d.url} target="_blank" rel="noreferrer">{sourceAction(item)}</a>
         {d.stars !== undefined && <span class="chip">★ {d.stars >= 1000 ? `${(d.stars / 1000).toFixed(1)}k` : d.stars}</span>}
         {d.lang && <span class="chip">{d.lang}</span>}

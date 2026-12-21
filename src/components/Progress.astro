@@ -1,0 +1,48 @@
+<script>
+  const key = (id: string) => 'agent-memory:learn:v1:' + id;
+  const checks = Array.from(document.querySelectorAll<HTMLInputElement>('[data-check]'));
+  const count = document.getElementById('count');
+  const resume = document.querySelector<HTMLAnchorElement>('#resume');
+  const note = document.getElementById('save-info');
+  function warn() {
+    if (note) note.textContent = '此浏览器无法保存进度，离开后勾选会丢失。';
+  }
+  function update() {
+    const n = checks.filter((c) => c.checked).length;
+    if (count) count.textContent = '已完成 ' + n + ' / ' + checks.length;
+    if (resume) {
+      const next = checks.find((c) => !c.checked) ?? checks[0];
+      resume.href = next.nextElementSibling!.getAttribute('href')!;
+      resume.textContent = n === checks.length ? '从头复习 →' : n ? '继续学习 →' : '从第一节开始 →';
+    }
+  }
+  function load() {
+    try {
+      checks.forEach((c) => (c.checked = localStorage.getItem(key(c.dataset.check!)) === '1'));
+    } catch {
+      warn();
+    }
+    update();
+  }
+  checks.forEach((c) =>
+    c.addEventListener('change', () => {
+      try {
+        localStorage.setItem(key(c.dataset.check!), c.checked ? '1' : '0');
+      } catch {
+        warn();
+      }
+      update();
+    }),
+  );
+  load();
+  window.addEventListener('pageshow', load);
+  window.addEventListener('storage', load);
+  const path = new URLSearchParams(location.search).get('path');
+  const trail = Array.from(document.querySelectorAll<HTMLElement>('[data-trail]')).find(
+    (el) => el.dataset.trail === path,
+  );
+  if (trail) {
+    trail.hidden = false;
+    document.getElementById('standard-next')?.setAttribute('hidden', '');
+  }
+</script>

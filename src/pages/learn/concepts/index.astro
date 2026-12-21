@@ -1,0 +1,85 @@
+---
+import Learning from '../../../layouts/Learning.astro';
+import { concepts, topics } from '../../../lib/curriculum';
+import { learn } from '../../../lib/study';
+---
+
+<Learning title="概念百科" description="用中文、英文查询 Agent 记忆概念、示例和自测。" section="concepts">
+  <header class="intro row">
+    <div>
+      <h1>概念百科</h1>
+      <p>从一个具体问题开始，查定义、读案例、做自测。</p>
+    </div>
+    <input type="search" placeholder="查中文或英文术语" aria-label="查中文或英文术语" autocomplete="off" />
+  </header>
+  <p class="byline" id="found" role="status">
+    共 {Object.keys(concepts).length} 个概念
+  </p>
+  {topics.map((t) => (
+    <section>
+      <div class="row">
+        <h2>{t.title}</h2>
+        <a class="plainlink" href={learn('topics/' + t.id)}>
+          阅读专题 →
+        </a>
+      </div>
+      <div class="dictionary">
+        {t.ids.map((id) => (
+          <a class="ruled" href={learn('concepts/' + id)}>
+            <b>
+              {concepts[id].title}　<small>{concepts[id].english}</small>
+            </b>
+            <p>{concepts[id].definition}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Learning>
+<script>
+  const input = document.querySelector<HTMLInputElement>('.learn input[type=search]')!;
+  const filter = () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('.dictionary a').forEach((a) => {
+      a.hidden = !a.textContent?.toLowerCase().includes(q);
+      if (!a.hidden) n++;
+    });
+    document
+      .querySelectorAll<HTMLElement>('.learn section')
+      .forEach((s) => (s.hidden = !s.querySelector('.dictionary a:not([hidden])')));
+    document.getElementById('found')!.textContent = n
+      ? '共 ' + n + ' 个概念'
+      : '未找到相关概念，试试更短的词。';
+  };
+  input.addEventListener('input', filter);
+  window.addEventListener('pageshow', filter);
+</script>
+<style>
+  .dictionary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 5%;
+  }
+  #found {
+    margin-top: 14px;
+  }
+  b {
+    font-size: 18px;
+  }
+  small {
+    font-weight: 400;
+    font-family: var(--serif);
+    font-style: italic;
+  }
+  .dictionary p {
+    color: #48473f;
+    font-size: 15px;
+    margin-top: 6px;
+  }
+  @media (max-width: 760px) {
+    .dictionary {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

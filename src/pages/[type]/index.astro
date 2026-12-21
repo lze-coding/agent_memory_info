@@ -43,6 +43,7 @@ const DESC: Record<ItemType, string> = {
     <div class="page-head">
       <h1>{TYPE_LABEL[kind]}<span class="count">{all.length} 条</span></h1>
       <p>{DESC[kind]}</p>
+      {kind==='paper' && <a class="srclink" href={withBase('/learn/guides/')}>进入论文研读 →</a>}
     </div>
 
     {

@@ -1,0 +1,65 @@
+---
+import Learning from '../../../layouts/Learning.astro';
+import StudyNote from '../../../components/StudyNote.astro';
+import { topics, concepts } from '../../../lib/curriculum';
+import { learn, number, publishedStudy, readingList } from '../../../lib/study';
+export function getStaticPaths() {
+  return topics.map((t, i) => ({ params: { topic: t.id }, props: { t, i } }));
+}
+interface Props {
+  t: (typeof topics)[number];
+  i: number;
+}
+const { t, i } = Astro.props;
+const extra = (await publishedStudy()).find((e) => e.id === 'topics/' + t.id);
+const related = (await readingList()).filter((g) => g.ids.some((k) => t.ids.includes(k)));
+---
+
+<Learning title={t.title} description={t.lead} section="map">
+  <div class="split">
+    <article>
+      <header class="intro">
+        <a class="marker" href={learn('map')}>
+          专题 {number(i)}　/　{t.title}
+        </a>
+        <h1>{t.question}</h1>
+        <p>{t.lead}</p>
+      </header>
+      <div class="copy">
+        <h2>如何分析</h2>
+        <p>{t.method}</p>
+        <h2>换个场景</h2>
+        <p>{t.task}</p>
+        <details>
+          <summary>展开参考思路</summary>
+          <p>{t.solution}</p>
+        </details>
+      </div>
+      {extra && <StudyNote entry={extra} />}
+      <h2>相关论文</h2>
+      {related.map((g) => (
+        <a class="row ruled" href={learn('guides/' + g.id)}>
+          {g.title}
+          <small>{g.label}</small>
+        </a>
+      ))}
+    </article>
+    <aside>
+      <h3>本专题的概念</h3>
+      {t.ids.map((id, j) => (
+        <a class="row ruled" href={learn('concepts/' + id)}>
+          {concepts[id].title}
+          <small>{number(j)}</small>
+        </a>
+      ))}
+    </aside>
+  </div>
+  <div class="trail">
+    <a href={learn('map')}>← 技术地图</a>
+    {topics[i + 1] ? (
+      <a href={learn('topics/' + topics[i + 1].id)}>下一专题　{topics[i + 1].title} →</a>
+    ) : (
+      <a href={learn('lab')}>交互实验 →</a>
+    )}
+  </div>
+</Learning>

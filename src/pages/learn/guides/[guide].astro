@@ -1,0 +1,91 @@
+---
+import Learning from '../../../layouts/Learning.astro';
+import StudyNote from '../../../components/StudyNote.astro';
+import { concepts } from '../../../lib/curriculum';
+import { learn, readingList } from '../../../lib/study';
+import { getByType, hrefOf } from '../../../lib/content';
+export async function getStaticPaths() {
+  return (await readingList()).map((g) => ({ params: { guide: g.id }, props: { g } }));
+}
+interface Props {
+  g: Awaited<ReturnType<typeof readingList>>[number];
+}
+const { g } = Astro.props;
+const { sheet, article } = g;
+const paperId = article?.data.paper ?? sheet?.paper;
+const paper = (await getByType('paper')).find((it) => it.id === paperId || it.data.url === article?.data.url);
+const original = article?.data.url ?? paper?.data.url ?? sheet?.source;
+const alternate =
+  'https://arxiv.org/search/?searchtype=title&query=' + encodeURIComponent(sheet?.name ?? g.title);
+const others = (await readingList())
+  .filter((entry) => entry.id !== g.id && entry.ids.some((k) => g.ids.includes(k)))
+  .slice(0, 3);
+---
+
+<Learning
+  title={g.title + ' · ' + g.label}
+  section="guides"
+  description={article?.data.summary ?? sheet!.prompt}
+>
+  <div class="split">
+    <article>
+      <header class="intro">
+        <div class="marker">
+          {g.label}
+          {article && '　/　' + article.data.level}
+          {article?.data.minutes && '　/　约 ' + article.data.minutes + ' 分钟'}
+        </div>
+        <h1>{g.title}</h1>
+        {sheet && <p>{sheet.prompt}</p>}
+        <div class="terms">
+          {paper && (
+            <a class="plainlink" href={hrefOf(paper)}>
+              站内论文资料
+            </a>
+          )}
+          <a class="plainlink" href={original ?? alternate} target="_blank" rel="noreferrer">
+            {original ? '阅读原文 ↗' : '在 arXiv 查找论文 ↗'}
+          </a>
+        </div>
+      </header>
+      {sheet && (
+        <div class="copy">
+          <h2>带着问题读</h2>
+          <p>{sheet.inspect}</p>
+          <h2>动笔推演</h2>
+          <p class="byline">以下是教学情境，未使用论文实验数据。</p>
+          <p>{sheet.task}</p>
+          <details>
+            <summary>对照参考思路</summary>
+            <p>{sheet.answer}</p>
+          </details>
+        </div>
+      )}
+      {article && <StudyNote entry={article} />}
+      <div class="trail">
+        <a href={learn('guides')}>← 论文研读目录</a>
+        <a href={learn('lab')}>做一次记忆实验 →</a>
+      </div>
+    </article>
+    <aside>
+      {g.ids.length > 0 && <h3>先了解这些概念</h3>}
+      {g.ids.map((id) => (
+        <a class="row ruled" href={learn('concepts/' + id)}>
+          {concepts[id].title}
+          <small>→</small>
+        </a>
+      ))}
+      {others.length > 0 && <h2>对照阅读</h2>}
+      {others.map((o) => (
+        <a class="row ruled" href={learn('guides/' + o.id)}>
+          {o.title}
+        </a>
+      ))}
+    </aside>
+  </div>
+</Learning>
+<style>
+  .terms {
+    margin-top: 14px;
+  }
+</style>

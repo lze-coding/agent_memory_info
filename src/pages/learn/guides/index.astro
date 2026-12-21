@@ -1,0 +1,47 @@
+---
+import Learning from '../../../layouts/Learning.astro';
+import { learn, number, readingList } from '../../../lib/study';
+const list = await readingList();
+---
+
+<Learning title="论文研读" description="带着问题读论文，结合案例检验自己的理解。" section="guides">
+  <header class="intro">
+    <h1>论文研读</h1>
+    <p>每篇从一个可验证的问题切入。先尝试推演，再对照原文检查哪些是作者的结论，哪些只是自己的猜想。</p>
+  </header>
+  <div class="split">
+    <section>
+      {list.map((g, i) => (
+        <a class="chapter ruled" href={learn('guides/' + g.id)}>
+          <span class="no">{number(i)}</span>
+          <div>
+            <h3>{g.title}</h3>
+            <p>{g.sheet?.prompt ?? g.article?.data.summary}</p>
+          </div>
+          <small>{g.label}</small>
+        </a>
+      ))}
+    </section>
+    <aside>
+      <h3>怎样使用研读页</h3>
+      <p class="ruled">
+        <b>读前练习</b>
+        <br />
+        用假设场景拆解问题，例子和参考答案只用于教学。
+      </p>
+      <p class="ruled">
+        <b>摘要导读</b>
+        <br />
+        根据摘要梳理研究动机，列出需要回到正文查证的问题。
+      </p>
+      <p class="ruled">
+        <b>全文精读</b>
+        <br />
+        对照论文的方法和实验，附上原文定位。实验结果以原论文为准。
+      </p>
+      <div class="terms ruled">
+        <a href={learn('map')}>按专题找概念 →</a>
+      </div>
+    </aside>
+  </div>
+</Learning>

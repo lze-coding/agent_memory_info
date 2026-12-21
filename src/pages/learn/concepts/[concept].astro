@@ -1,0 +1,113 @@
+---
+import Learning from '../../../layouts/Learning.astro';
+import Progress from '../../../components/Progress.astro';
+import StudyNote from '../../../components/StudyNote.astro';
+import { concepts, routes } from '../../../lib/curriculum';
+import { learn, number, topicFor, publishedStudy, readingList } from '../../../lib/study';
+export function getStaticPaths() {
+  return Object.keys(concepts).map((concept) => ({ params: { concept } }));
+}
+const id = Astro.params.concept!;
+const c = concepts[id];
+const topic = topicFor(id);
+const next = topic.ids[topic.ids.indexOf(id) + 1];
+const related = (await readingList()).filter((g) => g.ids.includes(id));
+const extra = (await publishedStudy()).find((e) => e.id === 'concepts/' + id);
+---
+
+<Learning title={c.title + ' · ' + c.english} description={c.definition} section="concepts">
+  <div class="split">
+    <article>
+      <header class="intro">
+        <a class="marker" href={learn('topics/' + topic.id)}>
+          {topic.title}　/　{number(topic.ids.indexOf(id))}
+        </a>
+        <h1>{c.title}</h1>
+        <i lang="en">{c.english}</i>
+        <p>{c.definition}</p>
+      </header>
+      <div class="copy">
+        <h2>举个例子</h2>
+        <p>{c.example}</p>
+        <h2>想一想</h2>
+        <p>{c.question}</p>
+        <details>
+          <summary>查看解析</summary>
+          <p>{c.answer}</p>
+        </details>
+      </div>
+      {extra && <StudyNote entry={extra} />}
+      <label>
+        <input type="checkbox" data-check={id} /> 这节已学完
+      </label>
+      <span id="save-info" class="byline"></span>
+      {routes
+        .filter((r) => r.ids.includes(id))
+        .map((r) => {
+          const after = r.ids[r.ids.indexOf(id) + 1];
+          return (
+            <div class="trail" hidden data-trail={r.id}>
+              <a href={learn('routes/' + r.id)}>← {r.audience}路线目录</a>
+              {after ? (
+                <a class="plainlink" href={learn('concepts/' + after) + '?path=' + r.id}>
+                  下一节　{concepts[after].title} →
+                </a>
+              ) : (
+                <a class="plainlink" href={learn('routes/' + r.id)}>
+                  回到结课练习 →
+                </a>
+              )}
+            </div>
+          );
+        })}
+      <div class="trail" id="standard-next">
+        <a href={learn('concepts')}>← 概念百科</a>
+        {next ? (
+          <a href={learn('concepts/' + next)}>下一节　{concepts[next].title} →</a>
+        ) : (
+          <a href={learn('map')}>探索其他专题 →</a>
+        )}
+      </div>
+    </article>
+    <aside data-pagefind-ignore>
+      <h3>同一专题</h3>
+      {topic.ids.map((k, i) => (
+        <a class="row" aria-current={id === k ? 'page' : undefined} href={learn('concepts/' + k)}>
+          {concepts[k].title}
+          <small>{number(i)}</small>
+        </a>
+      ))}
+      {related.length > 0 && <h2>关联研读</h2>}
+      {related.map((g) => (
+        <a class="row ruled" href={learn('guides/' + g.id)}>
+          {g.title}
+        </a>
+      ))}
+      <div class="terms ruled">
+        <a href={learn('lab')}>进入订座实验 →</a>
+      </div>
+    </aside>
+  </div>
+  <Progress />
+</Learning>
+<style>
+  i {
+    display: block;
+    font: italic 21px var(--serif);
+    color: var(--dim);
+    margin-bottom: 18px;
+  }
+  .intro h1 {
+    margin-bottom: 4px;
+  }
+  aside a {
+    padding: 6px 0;
+  }
+  label {
+    cursor: pointer;
+    color: var(--ink);
+  }
+  input {
+    accent-color: var(--ink);
+  }
+</style>

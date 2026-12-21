@@ -1,0 +1,33 @@
+---
+import Base from './Base.astro';
+import { learn } from '../lib/study';
+import '../styles/learn.css';
+
+interface Props {
+  title: string;
+  description: string;
+  section?: string;
+}
+const { title, description, section = '' } = Astro.props;
+const nav = [
+  ['', '学习中心'],
+  ['routes', '学习路线'],
+  ['concepts', '概念百科'],
+  ['guides', '论文研读'],
+  ['map', '技术地图'],
+  ['lab', '交互实验'],
+];
+---
+
+<Base title={title + ' · Agent Memory Info'} description={description}>
+  <div class="wrap learn">
+    <nav class="subnav" aria-label="学习导航" data-pagefind-ignore>
+      {nav.map(([id, label]) => (
+        <a href={learn(id)} aria-current={section === id ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+    <slot />
+  </div>
+</Base>

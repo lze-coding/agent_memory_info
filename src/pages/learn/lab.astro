@@ -1,0 +1,192 @@
+---
+import Learning from '../../layouts/Learning.astro';
+import { learn } from '../../lib/study';
+---
+
+<Learning
+  title="交互实验 · 座位偏好"
+  section="lab"
+  description="切换记忆写入策略，观察本次和下次订座的区别。"
+>
+  <header class="intro">
+    <div class="marker">交互实验　/　记忆冲突</div>
+    <h1>这次坐过道，下次呢？</h1>
+    <p>
+      助手记得你平时喜欢靠窗。试着改变一句话里的时间范围，再对比三种写入方式。实验使用本地模拟规则，不会保存个人信息。
+    </p>
+  </header>
+  <form id="seats">
+    <div class="split">
+      <div>
+        <fieldset>
+          <legend>1　你对助手说</legend>
+          <label>
+            <input type="radio" name="scope" value="once" checked />
+            这次坐过道，下次照旧。
+          </label>
+          <label>
+            <input type="radio" name="scope" value="always" />
+            以后都坐过道。
+          </label>
+          <label>
+            <input type="radio" name="scope" value="unknown" />
+            换成过道吧。
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>2　助手如何处理</legend>
+          <label>
+            <input type="radio" name="policy" value="replace" />
+            直接覆盖旧偏好
+          </label>
+          <label>
+            <input type="radio" name="policy" value="append" />
+            只追加，不区分有效期
+          </label>
+          <label>
+            <input type="radio" name="policy" value="scoped" checked />
+            区分本次与长期偏好
+          </label>
+        </fieldset>
+        <button class="plainlink" type="reset">
+          恢复初始设置
+        </button>
+      </div>
+      <section aria-live="polite" aria-atomic="true">
+        <h2>写入后的记录</h2>
+        <div id="records"></div>
+        <h2>订座时的选择</h2>
+        <div class="row ruled">
+          本次出行<strong>过道</strong>
+        </div>
+        <div class="row ruled">
+          下次出行<strong id="later"></strong>
+        </div>
+        <div class="notes" id="explain"></div>
+        <noscript>需要启用 JavaScript 才能比较不同策略。</noscript>
+      </section>
+    </div>
+  </form>
+  <section class="copy">
+    <h2>再试一次</h2>
+    <p>
+      选择「以后都坐过道」，比较直接覆盖和区分有效期。两者下次都选过道，哪一种还能回答「上个月我的偏好是什么」？
+    </p>
+    <details>
+      <summary>查看解析</summary>
+      <p>
+        在这个实验里，直接覆盖丢掉了旧值。区分有效期的方式保留了已过期的旧值，能按历史时间查询。真实系统还要考虑用户是否允许保留历史。
+      </p>
+    </details>
+  </section>
+  <div class="terms">
+    <a href={learn('concepts/conflict')}>记忆冲突</a>
+    <a href={learn('concepts/temporal')}>时序记忆</a>
+    <a href={learn('topics/writing')}>写入与更新 →</a>
+  </div>
+</Learning>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#seats')!;
+  function simulate() {
+    const data = new FormData(form);
+    const scope = data.get('scope');
+    const policy = data.get('policy');
+    let rows: string[], next: string, reason: string;
+    if (policy === 'replace') {
+      rows = ['默认座位 · 过道'];
+      next = '过道';
+      reason =
+        scope === 'always'
+          ? '新默认值符合用户要求，但原来的偏好已被覆盖。'
+          : scope === 'once'
+            ? '本次选择正确，下次却丢失了靠窗偏好。一次请求被当成了永久更新。'
+            : '用户并未明确同意修改长期偏好，覆盖可能造成误记。';
+    } else if (policy === 'append') {
+      rows = ['记录一 · 靠窗', '记录二 · 过道'];
+      next = '两条记录冲突';
+      reason = '本次有用户的直接指令。下次查询时两条记录都匹配，缺少有效范围，无法从记录中确定应该用哪一条。';
+    } else if (scope === 'always') {
+      rows = ['已结束 · 靠窗', '从本次起 · 过道'];
+      next = '过道';
+      reason = '「以后」表示长期偏好改变。旧值只用于历史查询。';
+    } else if (scope === 'once') {
+      rows = ['默认座位 · 靠窗', '仅本次 · 过道'];
+      next = '靠窗';
+      reason = '本次请求优先。行程结束后，临时例外失效，长期偏好仍然有效。';
+    } else {
+      rows = ['默认座位 · 靠窗', '本次 · 过道', '待确认 · 是否改变长期偏好'];
+      next = '先询问用户';
+      reason = '先满足当前选择，再确认适用范围。收到明确答复前，保留旧默认值。';
+    }
+    document.getElementById('records')!.replaceChildren(
+      ...rows.map((value) => {
+        const p = document.createElement('p');
+        p.textContent = value;
+        return p;
+      }),
+    );
+    document.getElementById('later')!.textContent = next;
+    document.getElementById('explain')!.textContent = reason;
+  }
+  form.addEventListener('change', simulate);
+  form.addEventListener('reset', () => setTimeout(simulate, 0));
+  simulate();
+</script>
+<style>
+  form {
+    padding: 30px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  form .split {
+    grid-template-columns: 1fr 1.2fr;
+  }
+  fieldset {
+    padding: 0;
+    margin: 0 0 22px;
+    border: 0;
+    min-width: 0;
+  }
+  label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+  input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--ink);
+  }
+  legend {
+    font: bold 22px var(--serif);
+    margin-bottom: 8px;
+  }
+  form h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+  }
+  form section {
+    background: #f2f1e9;
+    padding: 26px;
+  }
+  #records {
+    margin-bottom: 22px;
+    color: var(--ink);
+  }
+  strong {
+    font-size: 19px;
+  }
+  .ruled {
+    padding: 8px 0;
+  }
+  @media (max-width: 780px) {
+    form .split {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    form section {
+      padding: 16px;
+    }
+  }
+</style>
