@@ -18,8 +18,8 @@ export interface MetricInfo {
   note?: string;
 }
 
-/** 优化点类型色：比仓库的紫蓝再偏绿一点，区分开 */
-export const OPT_COLOR = '#0f8a5f';
+/** 优化点类型色：GitHub open 绿，和仓库的紫蓝区分开 */
+export const OPT_COLOR = '#1a7f37';
 
 export const PR_STATUS_LABEL: Record<string, string> = {
   open: '进行中',
@@ -58,6 +58,65 @@ export function repoLabel(repo: string): string {
     .replace(/^https?:\/\/github\.com\//i, '')
     .replace(/\.git$/i, '')
     .replace(/\/+$/, '');
+}
+
+/** 拆成 owner / name，用于 GitHub 风格的仓库标题 */
+export function repoParts(repo: string): { owner: string; name: string } {
+  const label = repoLabel(repo);
+  const i = label.indexOf('/');
+  if (i < 0) return { owner: '', name: label };
+  return { owner: label.slice(0, i), name: label.slice(i + 1) };
+}
+
+/** PR 状态对应的图标名（见 GhIcon.astro） */
+export function prIcon(status: string): string {
+  const map: Record<string, string> = {
+    merged: 'merge',
+    open: 'pr',
+    draft: 'pr-draft',
+    closed: 'pr-closed',
+    local: 'branch',
+  };
+  return map[status] ?? 'pr';
+}
+
+/** 机器环境标签对应的图标名 */
+export function environmentIcon(label: string): string {
+  const l = label.toLowerCase();
+  if (/cpu|处理器|核心/.test(l)) return 'cpu';
+  if (/gpu|显卡|显存/.test(l)) return 'gpu';
+  if (/内存|ram|memory/.test(l)) return 'memory';
+  if (/系统|os|linux|ubuntu|windows|mac/.test(l)) return 'monitor';
+  if (/运行时|runtime|python|node|torch|依赖/.test(l)) return 'terminal';
+  return 'layers';
+}
+
+/** 从 "128 ms" / "91.2%" / "7.8" 这类字符串里取第一个数字 */
+export function parseLeadingNumber(value: string): number | null {
+  const m = String(value).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : null;
+}
+
+/** 优化前 / 优化后条形对比的相对宽度（百分比） */
+export function metricBars(before: string, after: string): { before: number; after: number } | null {
+  const b = parseLeadingNumber(before);
+  const a = parseLeadingNumber(after);
+  if (b === null || a === null) return null;
+  const max = Math.max(Math.abs(b), Math.abs(a));
+  if (!max) return null;
+  return {
+    before: Math.max(6, Math.round((Math.abs(b) / max) * 100)),
+    after: Math.max(6, Math.round((Math.abs(a) / max) * 100)),
+  };
+}
+
+/** 变化值的语气：持平用灰色，成本/退化类用琥珀色，其余按收益用绿色 */
+export function deltaTone(delta?: string): 'good' | 'flat' | 'warn' {
+  if (!delta) return 'flat';
+  const t = delta.trim();
+  if (/持平|不变|一致|无变化|^0(?:\.0+)?%?$/.test(t)) return 'flat';
+  if (/成本|代价|增加|上升|变慢|退化|劣化|额外|多耗/.test(t)) return 'warn';
+  return 'good';
 }
 
 /** 把仓库条目 URL（或优化点的 repo 字段）归一成 owner/name，用于互相匹配 */

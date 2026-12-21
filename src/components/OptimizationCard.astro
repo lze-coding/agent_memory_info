@@ -1,9 +1,11 @@
 ---
-import { fmtShort, withBase } from '../lib/content';
+import GhIcon from './GhIcon.astro';
+import OptMetric from './OptMetric.astro';
+import { fmtShort } from '../lib/content';
 import {
-  OPT_COLOR,
   branchesOf,
   optHref,
+  prIcon,
   prNumberText,
   prStatusLabel,
   type Optimization,
@@ -19,12 +21,17 @@ const branches = branchesOf(opt);
 const metrics = d.verification.metrics ?? [];
 const pr = d.pr;
 const prNum = prNumberText(pr.number);
+const shownBranches = branches.slice(0, 2);
+const extraBranches = branches.length - shownBranches.length;
 ---
 
-<article class="card opt-card reveal">
-  <div class="card-top">
-    <span class="ty" style={`color:${OPT_COLOR}`}>优化点</span>
-    <span class="opt-repo-tag">{d.repo}</span>
+<article class="opt-card reveal">
+  <div class="opt-card-top">
+    <span class:list={['pr-badge', pr.status]}>
+      <GhIcon name={prIcon(pr.status)} size={13} />
+      {prStatusLabel(pr.status)}
+      {prNum && <span class="pr-num">#{prNum}</span>}
+    </span>
     <span class="date">{fmtShort(d.date)}</span>
   </div>
 
@@ -38,28 +45,29 @@ const prNum = prNumberText(pr.number);
     metrics.length > 0 && (
       <div class="opt-card-metrics">
         {metrics.slice(0, 3).map((m) => (
-          <div class="opt-card-metric">
-            <span class="m-name">{m.name}</span>
-            <span class="m-flow">
-              {m.before} <i>→</i> <b>{m.after}</b>
-            </span>
-            {m.delta && <span class="m-delta">{m.delta}</span>}
-          </div>
+          <OptMetric metric={m} variant="compact" />
         ))}
+        {metrics.length > 3 && (
+          <div class="opt-more-metrics">另有 {metrics.length - 3} 项指标，查看详情 →</div>
+        )}
       </div>
     )
   }
 
   <div class="opt-card-foot">
-    {
-      branches.map((b) => (
-        <code class="branch-chip" title={`源码分支：${b.name}`}>
-          {b.name}
-        </code>
-      ))
-    }
-    {prNum && <span class={`pr-badge ${pr.status}`}>PR #{prNum} · {prStatusLabel(pr.status)}</span>}
-    {!prNum && pr.status === 'local' && <span class="pr-badge local">未提 PR</span>}
-    <a class="opt-more" href={optHref(opt)}>查看详情 →</a>
+    <div class="opt-card-branches">
+      {
+        shownBranches.map((b) => (
+          <code class="branch-chip" title={`源码分支：${b.name}`}>
+            <GhIcon name="branch" size={11} />
+            {b.name}
+          </code>
+        ))
+      }
+      {extraBranches > 0 && <span class="branch-more">+{extraBranches}</span>}
+    </div>
+    <a class="opt-more" href={optHref(opt)}>
+      查看详情 <GhIcon name="arrow-right" size={13} />
+    </a>
   </div>
 </article>
