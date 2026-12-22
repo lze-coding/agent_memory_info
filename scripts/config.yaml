@@ -75,3 +75,8 @@ llm:
 pipeline:
   days_window: 7    # digest 统计范围
   commit_message: "chore: 自动采集更新"
+
+requirements:
+  # 需求雷达：每天从 OpenViking 已合并 PR 里沉淀需求，见 scripts/openviking-prs.mjs
+  repo: volcengine/OpenViking
+  lookback_days: 14   # 增量抓取最多往前看多少天（防止长时间没跑漏单）

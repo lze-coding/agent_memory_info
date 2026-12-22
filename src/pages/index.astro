@@ -1,8 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Briefing from '../components/Briefing.astro';
+import GhIcon from '../components/GhIcon.astro';
 import { learn } from '../lib/study';
 import { getPublished, TYPE_COLOR, TYPE_LABEL, hrefOf, fmtDate, withBase } from '../lib/content';
+import { radar, radarHref, radarStats } from '../lib/requirements';
+import '../styles/requirements.css';
 
 import { buildGraph } from '../lib/graph';
 import { buildTimeline } from '../lib/timeline';
@@ -11,6 +14,8 @@ const items = await getPublished();
 const graph = await buildGraph();
 const timeline = await buildTimeline();
 const filters = ['paper', 'repo', 'news'] as const;
+const rStats = radarStats();
+const topReqs = radar.requirements.slice(0, 3);
 ---
 
 <Base>
@@ -24,6 +29,37 @@ const filters = ['paper', 'repo', 'news'] as const;
       <a href={learn('map')}>技术地图</a>
       <a href={learn('lab')}>交互实验 →</a>
     </nav>
+    <section class="radar-strip" aria-label="需求雷达">
+      <div class="radar-strip-main">
+        <div class="radar-strip-kicker">
+          <span class="radar-ping"></span>
+          {radar.meta.repo_name} · 已合并 PR 需求沉淀
+          <span class="tag">每日更新</span>
+        </div>
+        <h2>
+          需求雷达：把 OpenViking 的已合并 PR，
+          <br />
+          读成 <b>{rStats.requirements} 个看得懂的需求</b>
+        </h2>
+        <p>
+          每天翻一遍 {radar.meta.repo_name} 合入的 PR，把成体系的改动写成大白话需求，说清用户想要什么、交付了什么、边界在哪；其余 {rStats.small} 条小改动也一条不落。
+        </p>
+      </div>
+      <div class="radar-strip-side">
+        <div class="radar-strip-list">
+          {topReqs.map((r, i) => (
+            <a href={radarHref(r.id)}>
+              <span class="no">{String(i + 1).padStart(2, '0')}</span>
+              <span>{r.title}</span>
+            </a>
+          ))}
+        </div>
+        <a class="radar-strip-btn" href={radarHref()}>
+          进入需求雷达
+          <GhIcon name="arrow-right" size={14} />
+        </a>
+      </div>
+    </section>
     <div class="seg-zone">
       <h2>
         资料库 <small>{items.length}</small>

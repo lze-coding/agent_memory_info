@@ -22,6 +22,16 @@
 
 旧数据只有 lead 和 points 或 summary 时仍能阅读。若精选链接无法匹配已发布条目，页面只显示文字。
 
+## 需求雷达（OpenViking 已合并 PR 每日沉淀）
+
+栏目地址 `/requirements`，数据在 `data/openviking-requirements.json`。页面只读取本地数据，不请求 GitHub 或模型。定时更新时一并执行 [.trae/rules/openviking-requirements.md](.trae/rules/openviking-requirements.md)。
+
+- 每天随原定时任务运行 `node scripts/openviking-prs.mjs`（也可单独 `npm run radar`）：从 `volcengine/OpenViking` 抓取新合入的 PR，交给 `scripts/config.yaml` 的 `llm` 网关判断——能归入已有需求的追加进去，成体系的新 PR 组合成新需求，其余记为小改动；模型不可用或 `--no-llm` 时用规则兜底全部记为小改动。`scripts/pipeline.py` 已包含该步骤，失败不会阻断主流程。
+- 常用参数：`--dry-run` 只看结果不写文件，`--since YYYY-MM-DD` 或 `--backfill` 补抓，`--no-llm` 跳过模型，`--proxy URL` 走代理。GitHub token 依次取 `GITHUB_TOKEN`、git 凭据；LLM key 取 `.env` 里的 `LLM_API_KEY`（或 `DEEPSEEK_API_KEY`），网关地址 / 模型可用 `LLM_BASE_URL`、`LLM_MODEL` 覆盖。
+- 数据约定：每条已合并 PR 恰好出现一次（在某条需求的 `prs` 里，或在 `small_prs` 里）；`meta` 记录时间窗、统计与最近 30 次运行（`runs`）。首期 15 个需求、47 条小改动由人工通读 2026-12-08 至 2026-12-22 的 170 个 PR 整理，之后每日增量更新。
+- 需求详情页给出：用户想要什么、原来哪里不方便、这次交付了什么、边界与后续、为什么算一个需求、适合谁看，以及可逐条核对的相关 PR 时间线。所有文案用大白话，只依据 PR 信息，不编造内容；拿不准就归入已有需求或小改动。
+- 修改数据后运行 `npm run build`（内含 `scripts/check-requirements.mjs`，校验数据自洽、PR 不重不漏、页面与站内链接完整）。
+
 ## 优化点（人工维护）
 
 `src/content/optimizations/` 存放本地合入记忆开源仓库的优化记录，由人工维护，采集流水线不会改动它。`_template.md` 是模板，不会出现在站点上。

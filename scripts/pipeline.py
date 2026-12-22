@@ -1,4 +1,4 @@
-"""全流程串联：三路抓取 → LLM 精筛 → 写条目 → 生成 digest → git push。
+"""全流程串联：三路抓取 → LLM 精筛 → 写条目 → 需求雷达 → 生成 digest → git push。
 
 用法：
   python3 pipeline.py            # 完整流程
@@ -235,11 +235,27 @@ def gen_digest(published: list[dict]) -> None:
     print(f"[digest] issue #{entry['issue']} updated: {entry['date']}", file=sys.stderr)
 
 
+def run_radar(no_llm: bool) -> None:
+    """需求雷达：调用 Node 脚本增量抓取 OpenViking 已合并 PR 并判断需求；失败不阻断主流程。"""
+    script = ROOT / "scripts" / "openviking-prs.mjs"
+    if not script.exists():
+        return
+    cmd = ["node", str(script)]
+    if no_llm:
+        cmd.append("--no-llm")
+    try:
+        res = subprocess.run(cmd, cwd=str(ROOT), check=False)
+        if res.returncode != 0:
+            print(f"[radar] exit {res.returncode}, skip this round", file=sys.stderr)
+    except Exception as e:
+        print(f"[radar] failed: {e}", file=sys.stderr)
+
+
 def git_push(message: str) -> None:
     def git(*args: str) -> None:
         subprocess.run(["git", "-C", str(ROOT), *args], check=True)
-    # Trae 的内容推送只包含资料和简报，不夹带工作区中的页面或配置改动。
-    paths = ["src/content", "data/digests.json"]
+    # Trae 的内容推送只包含资料、简报和需求雷达数据，不夹带工作区中的页面或配置改动。
+    paths = ["src/content", "data/digests.json", "data/openviking-requirements.json"]
     git("add", "-A", "--", *paths)
     result = subprocess.run(
         ["git", "-C", str(ROOT), "status", "--porcelain", "--", *paths],
@@ -257,6 +273,7 @@ def main() -> None:
     no_push = "--no-push" in sys.argv
     no_llm = "--no-llm" in sys.argv
     print("[Trae] 学习中心交付规范：.trae/rules/learning.md 和 docs/trae-learning.md", file=sys.stderr)
+    print("[Trae] 需求雷达维护规范：.trae/rules/openviking-requirements.md 和 TRAE.md", file=sys.stderr)
 
     # 1) 三路抓取
     papers = run_fetch("fetch_arxiv")
@@ -316,7 +333,8 @@ def main() -> None:
         path = write_paper(it) if kind == "paper" else write_repo(it) if kind == "repo" else write_news(it)
         print(f"[write] {path.relative_to(ROOT)}", file=sys.stderr)
 
-    # 5) digest + push
+    # 5) 需求雷达（OpenViking 已合并 PR 每日沉淀）+ digest + push
+    run_radar(no_llm)
     gen_digest(published)
     if no_push:
         print("[pipeline] --no-push, done", file=sys.stderr)
