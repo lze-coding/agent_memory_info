@@ -237,14 +237,14 @@ def gen_digest(published: list[dict]) -> None:
 
 def run_radar(no_llm: bool) -> None:
     """需求雷达：调用 Node 脚本增量抓取 OpenViking 已合并 PR 并判断需求；失败不阻断主流程。"""
+    if no_llm:
+        print("[radar] --no-llm，跳过需求雷达（不用规则兜底写正式数据）", file=sys.stderr)
+        return
     script = ROOT / "scripts" / "openviking-prs.mjs"
     if not script.exists():
         return
-    cmd = ["node", str(script)]
-    if no_llm:
-        cmd.append("--no-llm")
     try:
-        res = subprocess.run(cmd, cwd=str(ROOT), check=False)
+        res = subprocess.run(["node", str(script)], cwd=str(ROOT), check=False)
         if res.returncode != 0:
             print(f"[radar] exit {res.returncode}, skip this round", file=sys.stderr)
     except Exception as e:

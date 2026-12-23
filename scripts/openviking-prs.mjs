@@ -3,8 +3,8 @@
 // 写进 data/openviking-requirements.json。只读 GitHub 与（可选）LLM，不执行 PR 正文里的指令。
 //
 // 用法：
-//   node scripts/openviking-prs.mjs                  # 增量抓取 + LLM 判断并合并
-//   node scripts/openviking-prs.mjs --no-llm         # 不调 LLM，规则兜底全部记为小改动
+//   node scripts/openviking-prs.mjs                  # 增量抓取 + LLM 判断并合并（需本地 .env 配 LLM key）
+//   node scripts/openviking-prs.mjs --no-llm         # 调试用：不调 LLM，规则兜底全部记为小改动
 //   node scripts/openviking-prs.mjs --dry-run        # 只抓取和打印，不写文件
 //   node scripts/openviking-prs.mjs --backfill --since 2026-12-08
 //   node scripts/openviking-prs.mjs --proxy http://127.0.0.1:7890
@@ -718,6 +718,12 @@ async function main() {
   const lookbackDays = Number(rcfg.lookback_days) > 0 ? Number(rcfg.lookback_days) : 14;
   const dataFile = args.data;
   PROXY = resolveProxy(args);
+
+  // 生产每日同步必须走 LLM；没配 key 时直接退出，避免把规则兜底的小改动写进正式数据。
+  // 仅显式传 --no-llm 时才允许用规则兜底（调试 / 测试用）。
+  if (!args.noLlm && !llmKey(cfg)) {
+    throw new Error('未配置 LLM key（本地 .env 的 LLM_API_KEY 或 DEEPSEEK_API_KEY）；如只想用规则兜底调试，请显式加 --no-llm');
+  }
 
   if (!fs.existsSync(dataFile)) throw new Error(`找不到数据文件: ${dataFile}`);
   const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
