@@ -26,8 +26,10 @@
 
 栏目地址 `/requirements`，数据在 `data/openviking-requirements.json`。页面只读取本地数据，不请求 GitHub 或模型。定时更新时一并执行 [.trae/rules/openviking-requirements.md](.trae/rules/openviking-requirements.md)。
 
-- 每天随原定时任务运行 `node scripts/openviking-prs.mjs`（也可单独 `npm run radar`）：从 `volcengine/OpenViking` 抓取新合入的 PR，交给 `scripts/config.yaml` 的 `llm` 网关判断——能归入已有需求的追加进去，成体系的新 PR 组合成新需求，其余记为小改动；模型不可用或 `--no-llm` 时用规则兜底全部记为小改动。`scripts/pipeline.py` 已包含该步骤，失败不会阻断主流程。
-- 常用参数：`--dry-run` 只看结果不写文件，`--since YYYY-MM-DD` 或 `--backfill` 补抓，`--no-llm` 跳过模型，`--proxy URL` 走代理。GitHub token 依次取 `GITHUB_TOKEN`、git 凭据；LLM key 取 `.env` 里的 `LLM_API_KEY`（或 `DEEPSEEK_API_KEY`），网关地址 / 模型可用 `LLM_BASE_URL`、`LLM_MODEL` 覆盖。
+- 每天由 GitHub Actions [.github/workflows/radar.yml](.github/workflows/radar.yml) 自动运行（UTC 01:00 / 北京时间 09:00，也支持在 Actions 页手动 `workflow_dispatch`，可填 `since` / `backfill` 补抓）：运行 `node scripts/openviking-prs.mjs` 从 `volcengine/OpenViking` 抓取新合入的 PR，交给 `scripts/config.yaml` 的 `llm` 网关判断——能归入已有需求的追加进去，成体系的新 PR 组合成新需求，其余记为小改动；模型不可用或 `--no-llm` 时用规则兜底全部记为小改动。工作流先跑 `npm run build`（含数据校验），通过后才提交 `data/openviking-requirements.json` 并推送，随后触发 `deploy.yml` 重新部署。
+- GitHub 仓库需配置 Secret `LLM_API_KEY`（Settings → Secrets and variables → Actions；可选 Variables `LLM_BASE_URL`、`LLM_MODEL` 覆盖网关配置），并允许 Actions 写入仓库（Settings → Actions → General → Workflow permissions → Read and write permissions；工作流已声明 `contents: write`）。未配置 `LLM_API_KEY` 时工作流只打 warning 并跳过，不会用兜底结果污染数据。`scripts/pipeline.py` 仍保留雷达步骤（与定时工作流幂等，重复运行会按 PR 编号去重，不会重复收录）。
+- 维护规范见 [.trae/rules/openviking-requirements.md](.trae/rules/openviking-requirements.md)；本栏目不使用 Trae 定时任务触发，Trae 只做人工补充或排障。
+- 常用命令：`npm run radar`（手动跑一次），`node scripts/openviking-prs.mjs --dry-run` 只看结果不写文件，`--since YYYY-MM-DD` 或 `--backfill` 补抓，`--no-llm` 跳过模型，`--proxy URL` 走代理。GitHub token 依次取 `GITHUB_TOKEN`、git 凭据；LLM key 取 `.env` 里的 `LLM_API_KEY`（或 `DEEPSEEK_API_KEY`），网关地址 / 模型可用 `LLM_BASE_URL`、`LLM_MODEL` 覆盖。
 - 数据约定：每条已合并 PR 恰好出现一次（在某条需求的 `prs` 里，或在 `small_prs` 里）；`meta` 记录时间窗、统计与最近 30 次运行（`runs`）。首期 15 个需求、47 条小改动由人工通读 2026-12-08 至 2026-12-22 的 170 个 PR 整理，之后每日增量更新。
 - 需求详情页给出：用户想要什么、原来哪里不方便、这次交付了什么、边界与后续、为什么算一个需求、适合谁看，以及可逐条核对的相关 PR 时间线。所有文案用大白话，只依据 PR 信息，不编造内容；拿不准就归入已有需求或小改动。
 - 修改数据后运行 `npm run build`（内含 `scripts/check-requirements.mjs`，校验数据自洽、PR 不重不漏、页面与站内链接完整）。
