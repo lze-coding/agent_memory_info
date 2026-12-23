@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import GhIcon from '../../components/GhIcon.astro';
+import RadarDock from '../../components/RadarDock.astro';
 import { withBase } from '../../lib/content';
 import {
   directionLabel,
@@ -76,7 +77,7 @@ const hubCriteria = [
     </section>
 
     <div class="radar-hub-layout">
-      <div class="radar-hub-main">
+      <div class="radar-hub-main" id="repo-radar">
         <div class="radar-sec-head">
           <h2><span class="no">01</span>开源仓库需求雷达</h2>
           <span class="sub">{radars.length} 个栏目 · {ov.repoReqs} 个需求覆盖 {ov.repoPrInReq} 个 PR · 点卡片进入各仓库</span>
@@ -164,7 +165,7 @@ const hubCriteria = [
         </p>
       </div>
 
-      <aside class="radar-hub-rail" aria-label="论文需求雷达快捷入口">
+      <aside class="radar-hub-rail" id="paper-radar" aria-label="论文需求雷达快捷入口">
         <div class="paper-rail-head">
           <div>
             <div class="paper-rail-kicker">
@@ -218,4 +219,11 @@ const hubCriteria = [
       </aside>
     </div>
   </div>
+
+  <RadarDock
+    repoCount={ov.repos}
+    repoReqCount={ov.repoReqs}
+    paperReqCount={pStats.requirements}
+    paperCount={pStats.total}
+  />
 </Base>

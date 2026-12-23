@@ -697,6 +697,7 @@
 /* ---------- 需求雷达首页：分栏目卡片 ---------- */
 .wrap.radar-hub {
   width: min(1180px, calc(100% - 48px));
+  padding-bottom: 72px;
 }
 
 .radar-hub-layout {
@@ -1739,6 +1740,168 @@
   transform: translateX(3px);
 }
 
+/* ---------- 需求雷达快捷浮窗 ---------- */
+#repo-radar,
+#paper-radar {
+  scroll-margin-top: 22px;
+}
+
+.radar-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 80;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+}
+
+@media (min-width: 1021px) {
+  .radar-dock {
+    left: calc(50% - 186px);
+  }
+}
+
+.radar-dock.is-collapsed {
+  width: auto;
+}
+
+.radar-dock-panel {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid rgba(30, 58, 95, 0.24);
+  border-left: 3px solid var(--ink);
+  border-radius: 12px;
+  background: rgba(248, 245, 236, 0.97);
+  box-shadow: 0 16px 38px rgba(30, 58, 95, 0.16);
+  font-family: var(--sans);
+}
+
+.radar-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 8px 9px 13px;
+}
+
+.radar-dock-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.radar-dock-title .radar-ping {
+  width: 6px;
+  height: 6px;
+}
+
+.radar-dock-toggle {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dim);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.radar-dock-toggle:hover,
+.radar-dock-toggle:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.radar-dock.is-collapsed .radar-dock-list {
+  display: none;
+}
+
+.radar-dock-list {
+  display: flex;
+  flex-direction: row;
+  border-left: 1px solid var(--line);
+}
+
+.radar-dock-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-left: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.radar-dock-item:first-child {
+  border-left: 0;
+}
+
+.radar-dock-item:hover,
+.radar-dock-item:focus-visible {
+  background: #fff;
+  text-decoration: none;
+}
+
+.radar-dock-item .no {
+  flex-shrink: 0;
+  font: italic 400 17px / 1 var(--serif);
+  color: var(--heat);
+}
+
+.radar-dock-item .txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.radar-dock-item b {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.radar-dock-item small {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-dock-item > svg {
+  flex-shrink: 0;
+  color: var(--ink-soft);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.radar-dock-item:hover > svg {
+  transform: translateX(3px);
+  color: var(--accent);
+}
+
+.radar-dock-item.is-active {
+  background: #fff;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.radar-dock-item.is-active b {
+  color: var(--accent);
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 1020px) {
   .radar-hub-layout {
@@ -2030,11 +2193,82 @@
   }
 }
 
+@media (max-width: 640px) {
+  .radar-dock {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .radar-dock.is-collapsed {
+    left: auto;
+    width: auto;
+  }
+
+  .wrap.radar-hub {
+    padding-bottom: 98px;
+  }
+
+  .radar-dock-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .radar-dock-head {
+    padding: 7px 9px 7px 12px;
+  }
+
+  .radar-dock-list {
+    flex-direction: row;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .radar-dock-item {
+    flex: 1;
+    gap: 7px;
+    min-width: 0;
+    padding: 9px 10px;
+    border-left: 1px solid var(--line);
+    white-space: normal;
+  }
+
+  .radar-dock-item:first-child {
+    border-left: 0;
+  }
+
+  .radar-dock-item b {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .radar-dock-item small,
+  .radar-dock-item > svg {
+    display: none;
+  }
+
+  .radar-dock-item.is-active {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+}
+
+@media print {
+  .radar-dock {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .radar-ping::after {
     animation: none;
   }
 
+  .radar-dock,
+  .radar-dock-item,
+  .radar-dock-item > svg,
   .req-card,
   .repo-card,
   .req-go svg,
