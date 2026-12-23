@@ -1,49 +1,57 @@
 ---
-import Base from '../../layouts/Base.astro';
-import GhIcon from '../../components/GhIcon.astro';
-import RequirementCard from '../../components/RequirementCard.astro';
+import Base from '../../../../layouts/Base.astro';
+import GhIcon from '../../../../components/GhIcon.astro';
+import RequirementCard from '../../../../components/RequirementCard.astro';
 import {
   moduleLabel,
   otherRequirements,
-  radar,
+  radarHomeHref,
   radarHref,
   ROLE_LABEL,
   STAGE_LABEL,
+  radars,
+  repoSlugOf,
   type PrRole,
   type Requirement,
-} from '../../lib/requirements';
-import '../../styles/requirements.css';
+  type RequirementsData,
+} from '../../../../lib/requirements';
+import '../../../../styles/requirements.css';
 
 export async function getStaticPaths() {
-  return radar.requirements.map((req, index) => ({
-    params: { id: req.id },
-    props: { req, index },
-  }));
+  return radars.flatMap((radar) => {
+    const slug = repoSlugOf(radar);
+    return radar.requirements.map((req, index) => ({
+      params: { repo: slug, id: req.id },
+      props: { radar, slug, req, index },
+    }));
+  });
 }
 
 interface Props {
+  radar: RequirementsData;
+  slug: string;
   req: Requirement;
   index: number;
 }
 
-const { req, index } = Astro.props;
+const { radar, slug, req, index } = Astro.props;
 const meta = radar.meta;
-const others = otherRequirements(req.id, 3);
+const others = otherRequirements(slug, req.id, 3);
 const coreCount = req.prs.filter((p) => p.role === 'core').length;
 ---
 
-<Base title={`${req.title} · 需求雷达 · Agent Memory Info`} description={req.one_liner}>
+<Base title={`${req.title} · ${meta.repo_name} 需求雷达 · Agent Memory Info`} description={req.one_liner}>
   <div class="wrap radar">
-    <a class="radar-back" href={radarHref()}>
+    <a class="radar-back" href={radarHref(slug)}>
       <GhIcon name="arrow-right" size={13} />
-      返回需求雷达
+      返回 {meta.repo_name} 需求雷达
     </a>
 
     <header class="req-hero">
       <div class="req-hero-top">
         <span class="req-hero-mod">
           <GhIcon name={req.icon} size={13} />
-          {moduleLabel(req.module)}
+          {moduleLabel(slug, req.module)}
         </span>
         <span class:list={['req-stage', req.stage]}>{STAGE_LABEL[req.stage]}</span>
         <span>需求编号 {String(index + 1).padStart(2, '0')} / {radar.requirements.length}</span>
@@ -199,18 +207,25 @@ const coreCount = req.prs.filter((p) => p.role === 'core').length;
       </div>
     </section>
 
-    <section class="req-more">
-      <div class="req-more-head">
-        <h2>接着看其他需求</h2>
-        <a href={radarHref()}>全部 {radar.requirements.length} 个需求 →</a>
-      </div>
-      <div class="req-list">
-        {others.map((r, i) => <RequirementCard req={r} index={radar.requirements.indexOf(r)} />)}
-      </div>
-    </section>
+    {
+      others.length > 0 && (
+        <section class="req-more">
+          <div class="req-more-head">
+            <h2>接着看 {meta.repo_name} 的其他需求</h2>
+            <a href={radarHref(slug)}>全部 {radar.requirements.length} 个需求 →</a>
+          </div>
+          <div class="req-list">
+            {others.map((r) => (
+              <RequirementCard req={r} index={radar.requirements.indexOf(r)} repo={slug} />
+            ))}
+          </div>
+        </section>
+      )
+    }
 
     <p class="radar-back-row">
-      <a class="radar-btn" href={radarHref()}>← 返回需求雷达</a>
+      <a class="radar-btn" href={radarHref(slug)}>← 返回 {meta.repo_name} 需求雷达</a>
+      <a class="radar-btn ghost" href={radarHomeHref()}>需求雷达首页</a>
     </p>
   </div>
 </Base>

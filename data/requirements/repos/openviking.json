@@ -12,7 +12,7 @@
     },
     "total_merged": 170,
     "mode": "manual-backfill",
-    "run_note": "首期由人工通读该时间窗内全部已合并 PR 后整理；之后由 scripts/openviking-prs.mjs 每日增量抓取、判断并合并进本文件。",
+    "run_note": "首期由人工通读该时间窗内全部已合并 PR 后整理；之后由 scripts/repo-requirements.mjs 每日增量抓取、判断并合并进本文件。",
     "criteria": [
       {
         "title": "看规模与影响",
@@ -57,7 +57,10 @@
       "style": "样式",
       "revert": "回滚",
       "other": "改动"
-    }
+    },
+    "repo_slug": "openviking",
+    "description": "字节跳动开源的 Agent 记忆与上下文数据层：把会话、资源和文件编译成可检索、可复用的长期记忆。",
+    "order": 1
   },
   "requirements": [
     {

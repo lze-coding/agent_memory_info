@@ -5,21 +5,22 @@ import { moduleLabel, radarHref, shortDate, STAGE_LABEL, type Requirement } from
 interface Props {
   req: Requirement;
   index: number;
+  repo: string;
 }
 
-const { req, index } = Astro.props;
+const { req, index, repo } = Astro.props;
 const chips = req.prs.slice(0, 6);
 const more = req.prs.length - chips.length;
 ---
 
 <article class="req-card">
-  <a class="req-card-link" href={radarHref(req.id)}>
+  <a class="req-card-link" href={radarHref(repo, req.id)}>
     <span class="req-no">{String(index + 1).padStart(2, '0')}</span>
     <div class="req-card-body">
       <div class="req-card-meta">
         <span class="req-mod">
           <GhIcon name={req.icon} size={12} />
-          {moduleLabel(req.module)}
+          {moduleLabel(repo, req.module)}
         </span>
         <span class:list={['req-stage', req.stage]}>{STAGE_LABEL[req.stage]}</span>
         <span class="req-dot">·</span>
