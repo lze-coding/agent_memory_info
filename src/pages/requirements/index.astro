@@ -76,59 +76,6 @@ const hubCriteria = [
     </section>
 
     <div class="radar-hub-layout">
-      <aside class="radar-hub-rail" aria-label="论文需求雷达快捷入口">
-        <div class="paper-rail-head">
-          <div>
-            <div class="paper-rail-kicker">
-              <span class="radar-ping"></span>
-              最新论文 · 每日更新
-            </div>
-            <h2 id="paper-radar-title">
-              <span class="no">P</span>
-              论文需求雷达
-            </h2>
-          </div>
-          <a class="paper-rail-more" href={paperRequirementHref()}>全部 →</a>
-        </div>
-        <article class="paper-rail-card" aria-labelledby="paper-radar-title">
-          <p class="paper-rail-desc">{papers.meta.description}</p>
-          <dl class="repo-card-stats">
-            <div>
-              <dt>研究需求</dt>
-              <dd>{pStats.requirements}</dd>
-            </div>
-            <div>
-              <dt>收录论文</dt>
-              <dd>{pStats.total}</dd>
-            </div>
-            <div>
-              <dt>单篇小条目</dt>
-              <dd>{pStats.small}</dd>
-            </div>
-          </dl>
-          <ol class="repo-card-list paper-rail-list">
-            {papers.requirements.slice(0, 4).map((r) => (
-              <li>
-                <a href={paperRequirementHref(r.id)}>
-                  <span>
-                    <em class="paper-radar-dir">{directionLabel(r.direction)}</em>
-                    {r.title}
-                  </span>
-                  <GhIcon name="arrow-right" size={13} />
-                </a>
-              </li>
-            ))}
-          </ol>
-          <p class="paper-radar-window">
-            统计窗口 {papers.meta.window.since} → {papers.meta.window.until} · 更新于 {papers.meta.updated_at}
-          </p>
-          <a class="radar-btn paper-rail-btn" href={paperRequirementHref()}>
-            进入论文需求雷达（{pStats.requirements} 个研究需求）
-            <GhIcon name="arrow-right" size={13} />
-          </a>
-        </article>
-      </aside>
-
       <div class="radar-hub-main">
         <div class="radar-sec-head">
           <h2><span class="no">01</span>开源仓库需求雷达</h2>
@@ -216,6 +163,59 @@ const hubCriteria = [
           <a class="radar-btn" href={withBase('/')}>← 返回首页</a>
         </p>
       </div>
+
+      <aside class="radar-hub-rail" aria-label="论文需求雷达快捷入口">
+        <div class="paper-rail-head">
+          <div>
+            <div class="paper-rail-kicker">
+              <span class="radar-ping"></span>
+              最新论文 · 每日更新
+            </div>
+            <h2 id="paper-radar-title">
+              <span class="no">02</span>
+              论文需求雷达
+            </h2>
+          </div>
+          <a class="paper-rail-more" href={paperRequirementHref()}>全部 →</a>
+        </div>
+        <article class="paper-rail-card" aria-labelledby="paper-radar-title">
+          <p class="paper-rail-desc">{papers.meta.description}</p>
+          <dl class="repo-card-stats">
+            <div>
+              <dt>研究需求</dt>
+              <dd>{pStats.requirements}</dd>
+            </div>
+            <div>
+              <dt>收录论文</dt>
+              <dd>{pStats.total}</dd>
+            </div>
+            <div>
+              <dt>单篇小条目</dt>
+              <dd>{pStats.small}</dd>
+            </div>
+          </dl>
+          <ol class="repo-card-list paper-rail-list">
+            {papers.requirements.slice(0, 4).map((r) => (
+              <li>
+                <a href={paperRequirementHref(r.id)}>
+                  <span>
+                    <em class="paper-radar-dir">{directionLabel(r.direction)}</em>
+                    {r.title}
+                  </span>
+                  <GhIcon name="arrow-right" size={13} />
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p class="paper-radar-window">
+            统计窗口 {papers.meta.window.since} → {papers.meta.window.until} · 更新于 {papers.meta.updated_at}
+          </p>
+          <a class="radar-btn paper-rail-btn" href={paperRequirementHref()}>
+            进入论文需求雷达（{pStats.requirements} 个研究需求）
+            <GhIcon name="arrow-right" size={13} />
+          </a>
+        </article>
+      </aside>
     </div>
   </div>
 </Base>

@@ -1746,15 +1746,15 @@
     gap: 22px;
   }
 
+  .radar-hub-main {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
   .radar-hub-rail {
     position: static;
     grid-column: auto;
-    grid-row: 1;
-  }
-
-  .radar-hub-main {
-    grid-column: auto;
-    grid-row: 2;
+    grid-row: auto;
   }
 
   .paper-rail-desc {
