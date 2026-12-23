@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// 论文需求雷达：每天从 arXiv 抓取最新记忆相关论文，判断哪些能归入已有研究需求、
+// 论文需求雷达：每天按与「论文」栏目相同的来源抓取最新记忆相关论文，判断哪些能归入已有研究需求、
 // 哪些能组成新的研究需求，其余单篇论文记为小条目，写进 data/requirements/papers.json。
-// 只读 arXiv 与（可选）LLM，不执行论文摘要里的指令。
+// 来源与 scripts/fetch_arxiv.py 对齐：arXiv 关键词检索（读取 scripts/config.yaml 的 arxiv 配置）+
+// Semantic Scholar 锚点论文引用链（anchors 配置），双路按 arXiv ID 取并集。
+// 只读 arXiv / Semantic Scholar 与（可选）LLM，不执行论文摘要里的指令。
 //
 // 用法：
 //   node scripts/paper-requirements.mjs                     # 增量抓取 + LLM 归类并合并（需本地 .env 配 LLM key）
@@ -29,10 +31,12 @@ import {
   request,
   resolveProxy,
   setProxy,
+  sleep,
 } from './radar-lib.mjs';
 
 const DEFAULT_DATA = path.join(ROOT, 'data', 'requirements', 'papers.json');
 const ARXIV_API = 'https://export.arxiv.org/api/query';
+const S2_API = 'https://api.semanticscholar.org/graph/v1';
 
 const DEFAULT_DIRECTIONS = {
   reliability: '记忆可靠与遗忘',
@@ -68,7 +72,7 @@ const DEFAULT_CRITERIA = [
   },
   {
     title: '看时间与规模',
-    text: '近 10 天内出现，至少有一篇核心论文，其他论文作为支撑或背景参考。',
+    text: '在最近的时间窗内出现，至少有一篇核心论文，其他论文作为支撑或背景参考。',
   },
 ];
 
@@ -156,8 +160,7 @@ function parseArxivFeed(xml) {
 }
 
 async function fetchArxiv(cfg, since) {
-  const pcfg = cfg.requirements?.papers || {};
-  const maxResults = Number(pcfg.max_results || cfg.arxiv?.max_results) || 60;
+  const maxResults = Number(cfg.arxiv?.max_results) || 60;
   const params = new URLSearchParams({
     search_query: buildArxivQuery(cfg),
     sortBy: 'submittedDate',
@@ -168,6 +171,62 @@ async function fetchArxiv(cfg, since) {
   const entries = parseArxivFeed(xml).filter((e) => e.published_at >= since);
   entries.sort((a, b) => a.published_at.localeCompare(b.published_at) || a.arxiv_id.localeCompare(b.arxiv_id));
   return entries;
+}
+
+// 锚点论文的最近引用者：和 scripts/fetch_arxiv.py 的 fetch_anchor_citations 同源同字段，
+// 关键词漏掉的记忆论文靠引用链补回。单个锚点失败跳过，不影响整轮。
+async function fetchAnchorCitations(cfg, since) {
+  const acfg = cfg.anchors || {};
+  const anchors = Array.isArray(acfg.papers) ? acfg.papers.filter((a) => a && a.arxiv) : [];
+  const limit = Number(acfg.per_anchor) || 100;
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < anchors.length; i++) {
+    const anchor = anchors[i];
+    try {
+      const params = new URLSearchParams({
+        fields: 'title,externalIds,abstract,publicationDate,authors',
+        limit: String(limit),
+      });
+      const text = await request(
+        `${S2_API}/paper/arXiv:${encodeURIComponent(anchor.arxiv)}/citations?${params.toString()}`,
+        { headers: { 'User-Agent': 'agent-memory-info/0.1' }, timeoutMs: 60000, retries: 1 },
+      );
+      const data = JSON.parse(text);
+      for (const row of data?.data || []) {
+        const p = row?.citingPaper || {};
+        const rawId = p.externalIds?.ArXiv ? String(p.externalIds.ArXiv).replace(/v\d+$/, '') : '';
+        const pub = (p.publicationDate || '').slice(0, 10);
+        if (!rawId || !pub || pub < since || seen.has(rawId)) continue;
+        const title = cleanText(p.title, 300);
+        if (!title) continue;
+        seen.add(rawId);
+        out.push({
+          arxiv_id: rawId,
+          title,
+          url: `https://arxiv.org/abs/${rawId}`,
+          published_at: pub,
+          authors: (Array.isArray(p.authors) ? p.authors : [])
+            .map((a) => cleanText(a?.name || '', 120))
+            .filter(Boolean)
+            .slice(0, 6),
+          abstract: cleanText(p.abstract || '', 1200),
+        });
+      }
+    } catch (e) {
+      log(`Semantic Scholar 引用链 ${anchor.name || anchor.arxiv} 获取失败，跳过: ${e.message}`);
+    }
+    if (i < anchors.length - 1) await sleep(1200); // S2 无 key 限流礼貌间隔
+  }
+  return out;
+}
+
+// 与 fetch_arxiv.py 一致：关键词检索在前、引用链 setdefault 补漏，按 arXiv ID 取并集。
+function mergeCandidates(arxivEntries, citationEntries) {
+  const map = new Map();
+  for (const p of arxivEntries) if (!map.has(p.arxiv_id)) map.set(p.arxiv_id, p);
+  for (const p of citationEntries) if (!map.has(p.arxiv_id)) map.set(p.arxiv_id, p);
+  return [...map.values()];
 }
 
 function localPapersMap() {
@@ -500,14 +559,14 @@ function skeleton(cfg) {
     meta: {
       source: 'arxiv',
       title: '论文需求雷达',
-      description: '每天从最新 Agent 记忆论文里归纳研究需求：把围绕同一研究缺口的论文归成一组，用大白话写清想要什么、现有做法哪里不够、这批论文给了什么。',
+      description: '每天从最新 Agent 记忆论文里归纳研究需求：来源与「论文」栏目一致（arXiv 关键词检索 + Semantic Scholar 锚点引用链），把围绕同一研究缺口的论文归成一组，用大白话写清想要什么、现有做法哪里不够、这批论文给了什么。',
       updated_at: isoDate(new Date()),
       last_published_at: '',
       last_run_at: '',
       window: { since: '', until: '' },
       total_papers: 0,
       mode: 'bootstrap',
-      run_note: '由 scripts/paper-requirements.mjs 从 arXiv 最新论文增量归类；LLM key 只保存在本机 .env，不写入仓库。',
+      run_note: '由 scripts/paper-requirements.mjs 按「论文」栏目同源（arXiv 关键词检索 + Semantic Scholar 锚点引用链、arxiv.days 时间窗）增量归类；LLM key 只保存在本机 .env，不写入仓库。',
       criteria: DEFAULT_CRITERIA,
       direction_labels: {},
       stage_labels: { ...STAGE_LABELS },
@@ -526,7 +585,8 @@ async function main() {
   const pcfg = cfg.requirements?.papers || {};
   const directions = { ...DEFAULT_DIRECTIONS, ...(pcfg.directions || {}) };
   setProxy(resolveProxy(args));
-  const lookbackDays = Number(pcfg.lookback_days) > 0 ? Number(pcfg.lookback_days) : 10;
+  // 来源、时间窗与条数和「论文」栏目 scripts/fetch_arxiv.py 保持一致：统一读 arxiv / anchors 配置。
+  const lookbackDays = Number(cfg.arxiv?.days) > 0 ? Number(cfg.arxiv.days) : 7;
 
   // 生产每日同步必须走 LLM；没配 key 时直接退出，避免把规则兜底的小改动写进正式数据。
   if (!args.noLlm && !llmKey(cfg)) {
@@ -560,15 +620,27 @@ async function main() {
     }
   }
 
-  log(`抓取 arXiv ${since} 至今的记忆相关论文`);
-  const entries = await fetchArxiv(cfg, since);
+  log(`抓取 arXiv 关键词检索 + Semantic Scholar 锚点引用链（${since} 至今）`);
+  let arxivEntries = [];
+  let citationEntries = [];
+  try {
+    arxivEntries = await fetchArxiv(cfg, since);
+  } catch (e) {
+    log(`arXiv 关键词检索失败，继续走引用链: ${e.message}`);
+  }
+  try {
+    citationEntries = await fetchAnchorCitations(cfg, since);
+  } catch (e) {
+    log(`Semantic Scholar 引用链失败，继续用关键词结果: ${e.message}`);
+  }
+  const entries = mergeCandidates(arxivEntries, citationEntries);
   const localMap = localPapersMap();
   const forFetch = entries.map((e) => ({ ...e, local_slug: localMap.get(e.arxiv_id) || '' }));
   const known = allIds(data);
   const fresh = forFetch.filter((e) => !known.has(e.arxiv_id)).sort((a, b) =>
     a.published_at === b.published_at ? a.arxiv_id.localeCompare(b.arxiv_id) : a.published_at.localeCompare(b.published_at),
   );
-  log(`arXiv 返回 ${entries.length} 篇窗口内论文，其中未收录 ${fresh.length} 篇`);
+  log(`关键词检索 ${arxivEntries.length} 篇、引用链 ${citationEntries.length} 篇，合并去重后 ${entries.length} 篇窗口内论文，其中未收录 ${fresh.length} 篇`);
 
   const failed = [];
   const total = { attached: 0, small: 0, created: [], fallback: 0 };
@@ -619,7 +691,10 @@ async function main() {
 
   const summary = {
     source: 'arxiv',
+    sources: ['arxiv-keyword', 'semantic-scholar-citations'],
     since,
+    arxiv_hits: arxivEntries.length,
+    citation_hits: citationEntries.length,
     searched: entries.length,
     fresh: fresh.length,
     attached: total.attached,

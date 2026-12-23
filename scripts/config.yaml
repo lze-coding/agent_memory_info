@@ -152,10 +152,9 @@ requirements:
         ci: CI 与工程
         docs: 文档
   papers:
-    # 论文需求雷达：scripts/paper-requirements.mjs 用同一套 arXiv 关键词抓取最新论文，
+    # 论文需求雷达：scripts/paper-requirements.mjs 与「论文」栏目（scripts/fetch_arxiv.py）同源，
+    # 抓取来源、时间窗与条数直接复用上方的 arxiv 和 anchors 配置，
     # 由本地 LLM 归类成研究需求；数据文件 data/requirements/papers.json。
-    lookback_days: 10
-    max_results: 60
     directions:
       reliability: 记忆可靠与遗忘
       governance: 写入与治理

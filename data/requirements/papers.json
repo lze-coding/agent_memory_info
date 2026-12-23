@@ -2,7 +2,7 @@
   "meta": {
     "source": "arxiv",
     "title": "论文需求雷达",
-    "description": "每天从最新 Agent 记忆论文里归纳研究需求：把围绕同一研究缺口的论文归成一组，用大白话写清想要什么、现有做法哪里不够、这批论文给了什么。",
+    "description": "每天从最新 Agent 记忆论文里归纳研究需求：来源与「论文」栏目一致（arXiv 关键词检索 + Semantic Scholar 锚点引用链），把围绕同一研究缺口的论文归成一组，用大白话写清想要什么、现有做法哪里不够、这批论文给了什么。",
     "updated_at": "2026-12-23",
     "last_published_at": "2026-12-17",
     "last_run_at": "2026-12-23T12:00:00.000Z",
@@ -12,7 +12,7 @@
     },
     "total_papers": 62,
     "mode": "manual-backfill",
-    "run_note": "首期由人工通读 2026-12-08 至 2026-12-17 站点已收录的 62 篇论文后整理；之后由 scripts/paper-requirements.mjs 每日从 arXiv 增量抓取、判断并合并进本文件。",
+    "run_note": "首期由人工通读 2026-12-08 至 2026-12-17 站点已收录的 62 篇论文后整理；之后由 scripts/paper-requirements.mjs 每日按「论文」栏目同源（arXiv 关键词检索 + Semantic Scholar 锚点引用链、arxiv.days 时间窗）增量抓取、判断并合并进本文件。",
     "criteria": [
       {
         "title": "看是不是同一个研究缺口",
@@ -24,7 +24,7 @@
       },
       {
         "title": "看时间与规模",
-        "text": "近 10 天内出现，至少有一篇核心论文，其他论文作为支撑或背景参考。"
+        "text": "在最近的时间窗内出现，至少有一篇核心论文，其他论文作为支撑或背景参考。"
       }
     ],
     "direction_labels": {
