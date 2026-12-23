@@ -130,22 +130,6 @@ const hubCriteria = [
       </aside>
 
       <div class="radar-hub-main">
-        <section class="radar-criteria" aria-label="怎么挑出来的">
-          <div class="radar-criteria-grid">
-            {hubCriteria.map((c, i) => (
-              <div class="radar-crit">
-                <span class="n">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{c.title}</h3>
-                <p>{c.text}</p>
-              </div>
-            ))}
-          </div>
-          <p class="radar-criteria-note">
-            <b>怎么读</b>
-            仓库栏目依据 GitHub 已合并 PR 的标题、描述与改动规模整理，论文栏目依据 arXiv 标题与摘要整理，不补充来源之外的信息；每个 PR、每篇论文都只出现一次，可逐条点回原链接核对。
-          </p>
-        </section>
-
         <div class="radar-sec-head">
           <h2><span class="no">01</span>开源仓库需求雷达</h2>
           <span class="sub">{radars.length} 个栏目 · {ov.repoReqs} 个需求覆盖 {ov.repoPrInReq} 个 PR · 点卡片进入各仓库</span>
@@ -211,6 +195,22 @@ const hubCriteria = [
             })
           }
         </div>
+
+        <section class="radar-criteria" aria-label="怎么挑出来的">
+          <div class="radar-criteria-grid">
+            {hubCriteria.map((c, i) => (
+              <div class="radar-crit">
+                <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+              </div>
+            ))}
+          </div>
+          <p class="radar-criteria-note">
+            <b>怎么读</b>
+            仓库栏目依据 GitHub 已合并 PR 的标题、描述与改动规模整理，论文栏目依据 arXiv 标题与摘要整理，不补充来源之外的信息；每个 PR、每篇论文都只出现一次，可逐条点回原链接核对。
+          </p>
+        </section>
 
         <p class="radar-back-row">
           <a class="radar-btn" href={withBase('/')}>← 返回首页</a>

@@ -712,8 +712,12 @@
   grid-row: 1;
 }
 
-.radar-hub-main > .radar-criteria {
+.radar-hub-main > .radar-sec-head:first-child {
   margin-top: 0;
+}
+
+.radar-hub-main > .radar-criteria {
+  margin-top: 34px;
 }
 
 .radar-hub-rail {
