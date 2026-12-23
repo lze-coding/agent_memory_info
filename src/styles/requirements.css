@@ -695,6 +695,139 @@
 }
 
 /* ---------- 需求雷达首页：分栏目卡片 ---------- */
+.wrap.radar-hub {
+  width: min(1180px, calc(100% - 48px));
+}
+
+.radar-hub-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
+  align-items: start;
+}
+
+.radar-hub-main {
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.radar-hub-main > .radar-criteria {
+  margin-top: 0;
+}
+
+.radar-hub-rail {
+  position: sticky;
+  top: 18px;
+  align-self: start;
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.paper-rail-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--text);
+}
+
+.paper-rail-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.paper-rail-head h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 0;
+  font: 700 23px / 1.25 var(--serif);
+  color: var(--text);
+}
+
+.paper-rail-head h2 .no {
+  font: italic 400 20px / 1 var(--serif);
+  color: var(--heat);
+}
+
+.paper-rail-more {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.paper-rail-more:hover {
+  color: var(--accent);
+}
+
+.paper-rail-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 18px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink);
+  border-radius: 0 16px 16px 0;
+  background: var(--paper);
+  box-shadow: 0 12px 28px rgba(30, 58, 95, 0.07);
+}
+
+.paper-rail-desc {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #4d4d46;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.paper-rail-card .repo-card-stats {
+  margin-top: 14px;
+}
+
+.paper-rail-card .repo-card-stats > div {
+  background: #fff;
+}
+
+.paper-rail-list {
+  margin-top: 14px;
+}
+
+.paper-rail-list li a {
+  gap: 8px;
+  padding: 9px 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.paper-rail-card .paper-radar-window {
+  margin-top: 10px;
+}
+
+.paper-rail-btn {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.paper-rail-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.paper-rail-btn:hover svg {
+  transform: translateX(3px);
+}
+
 .radar-hub-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -874,33 +1007,6 @@
   transform: translateX(3px);
 }
 
-.paper-radar-card {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: 34px;
-  padding: 26px 28px 24px;
-  border: 1px solid var(--line);
-  border-left: 4px solid #1e3a5f;
-  border-radius: 0 18px 18px 0;
-  background: var(--paper);
-}
-
-.paper-radar-main {
-  min-width: 0;
-}
-
-.paper-radar-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  min-width: 0;
-}
-
-.paper-radar-side .repo-card-list {
-  margin-top: 0;
-}
-
 .paper-radar-dir {
   display: inline-block;
   margin-right: 7px;
@@ -916,12 +1022,7 @@
   vertical-align: 1px;
 }
 
-.paper-radar-side .radar-btn {
-  align-self: flex-start;
-}
-
 .paper-radar-window {
-  margin-top: 10px;
   font-size: 12.5px;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
@@ -1587,23 +1688,42 @@
   vertical-align: 1px;
 }
 
+.radar-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 .radar-strip-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   align-self: flex-start;
-  margin-top: 2px;
   padding: 6px 14px;
+  border: 1px solid #1e3a5f;
   border-radius: 8px;
   background: #1e3a5f;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .radar-strip-btn:hover {
   background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.radar-strip-btn.ghost {
+  background: #fff;
+  color: #1e3a5f;
+}
+
+.radar-strip-btn.ghost:hover {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
   color: #fff;
 }
 
@@ -1616,6 +1736,28 @@
 }
 
 /* ---------- 响应式 ---------- */
+@media (max-width: 1020px) {
+  .radar-hub-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .radar-hub-rail {
+    position: static;
+    grid-column: auto;
+    grid-row: 1;
+  }
+
+  .radar-hub-main {
+    grid-column: auto;
+    grid-row: 2;
+  }
+
+  .paper-rail-desc {
+    -webkit-line-clamp: 2;
+  }
+}
+
 @media (max-width: 960px) {
   .radar-hero {
     grid-template-columns: 1fr;
@@ -1673,11 +1815,6 @@
 
   .repo-card:first-child {
     grid-column: auto;
-  }
-
-  .paper-radar-card {
-    grid-template-columns: 1fr;
-    gap: 18px;
   }
 }
 
@@ -1872,8 +2009,12 @@
     font-size: 13.5px;
   }
 
-  .paper-radar-card {
-    padding: 18px 16px 16px;
+  .paper-rail-card {
+    padding: 16px 15px 15px;
+  }
+
+  .paper-rail-head h2 {
+    font-size: 21px;
   }
 
   .radar-stats {

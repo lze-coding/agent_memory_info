@@ -83,10 +83,16 @@ const topReqs = [
             </a>
           ))}
         </div>
-        <a class="radar-strip-btn" href={radarHomeHref()}>
-          进入需求雷达
-          <GhIcon name="arrow-right" size={14} />
-        </a>
+        <div class="radar-strip-actions">
+          <a class="radar-strip-btn" href={radarHomeHref()}>
+            进入需求雷达
+            <GhIcon name="arrow-right" size={14} />
+          </a>
+          <a class="radar-strip-btn ghost" href={paperRequirementHref()}>
+            论文需求雷达
+            <GhIcon name="arrow-right" size={14} />
+          </a>
+        </div>
       </div>
     </section>
     <div class="seg-zone">
